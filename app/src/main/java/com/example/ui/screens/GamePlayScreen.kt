@@ -53,6 +53,7 @@ import com.example.ui.components.DefeatDialog
 import com.example.ui.components.GameBoard
 import com.example.ui.components.GameTopBar
 import com.example.ui.components.PauseDialog
+import com.example.ui.components.QueenPeek
 import com.example.ui.components.VictoryDialog
 import kotlinx.coroutines.launch
 
@@ -252,6 +253,8 @@ fun GamePlayScreen(
                     },
                 contentAlignment = Alignment.Center
             ) {
+                QueenPeek(gameState)
+
                 GameBoard(
                     board = gameState.board,
                     selectedTile = gameState.selectedTile,

@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
@@ -70,14 +71,18 @@ fun GameBoard(
         modifier = modifier
             .aspectRatio(1f)
             .shadow(16.dp, RoundedCornerShape(20.dp), spotColor = Color(0xFF00A896))
-            .testTag("game_board"),
+            .testTag("game_board")
+            .drawWithContent {
+                drawContent()
+                drawCornerLeaves()
+            },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xDD08241A)),
         border = CardDefaults.outlinedCardBorder().copy(
             brush = Brush.linearGradient(
-                listOf(Color(0xFF2EC4B6), Color(0xFFFFB703), Color(0xFF0F4C3A))
+                listOf(Color(0xFFC68642), Color(0xFF8D5524), Color(0xFFFFB703), Color(0xFF6B3F1D))
             ),
-            width = 3.dp
+            width = 5.dp
         )
     ) {
         BoxWithConstraints(
