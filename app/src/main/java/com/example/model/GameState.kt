@@ -72,6 +72,8 @@ data class GameState(
     ),
     val isBusyAnimating: Boolean = false,
     val boosterEffect: BoosterEffect? = null,
+    /** يتغير مع كل بداية/إعادة مستوى ليشغّل مؤثر ظهور اللوحة. */
+    val levelSession: Long = 0L,
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
     val highScores: Map<Int, Int> = emptyMap(),

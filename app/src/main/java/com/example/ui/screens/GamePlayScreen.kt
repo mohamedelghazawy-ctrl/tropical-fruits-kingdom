@@ -36,6 +36,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.drawBehind
 import com.example.R
 import com.example.model.BoosterType
 import com.example.model.GameState
@@ -141,6 +145,23 @@ fun GamePlayScreen(
         }
     }
 
+    // مؤثر ظهور اللوحة عند بداية المستوى أو إعادة المحاولة
+    val intro = remember { Animatable(1f) }
+    val bannerP = remember { Animatable(1f) }
+    val ringP = remember { Animatable(1f) }
+    LaunchedEffect(gameState.levelSession) {
+        if (gameState.levelSession == 0L) return@LaunchedEffect
+        intro.snapTo(0f)
+        bannerP.snapTo(0f)
+        ringP.snapTo(0f)
+        launch { bannerP.animateTo(1f, tween(1250, easing = LinearEasing)) }
+        launch {
+            kotlinx.coroutines.delay(380)
+            ringP.animateTo(1f, tween(650, easing = FastOutSlowInEasing))
+        }
+        intro.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow))
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -208,9 +229,26 @@ fun GamePlayScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .graphicsLayer {
+                        val i = intro.value
+                        val sc = 0.3f + 0.7f * i
+                        scaleX = sc
+                        scaleY = sc
+                        alpha = (i * 3f).coerceIn(0f, 1f)
                         translationX = shakeOffsetX.value
-                        translationY = shakeOffsetY.value
-                        rotationZ = shakeRotation.value
+                        translationY = shakeOffsetY.value + (1f - i) * -260f
+                        rotationZ = shakeRotation.value + (1f - i) * -10f
+                    }
+                    .drawBehind {
+                        // حلقة ذهبية تتسع عند هبوط اللوحة
+                        val r = ringP.value
+                        if (r > 0f && r < 1f) {
+                            drawCircle(
+                                color = Color(0xFFFFD166).copy(alpha = 0.7f * (1f - r)),
+                                radius = size.minDimension * (0.35f + 0.75f * r),
+                                center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f),
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 10f * (1f - r) + 2f)
+                            )
+                        }
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -228,6 +266,26 @@ fun GamePlayScreen(
                         .widthIn(max = 440.dp)
                         .padding(horizontal = 4.dp)
                 )
+
+                // عنوان المستوى يظهر لحظة الانتقال
+                val bp = bannerP.value
+                if (bp > 0f && bp < 1f) {
+                    val a = minOf(bp / 0.15f, (1f - bp) / 0.3f).coerceIn(0f, 1f)
+                    Text(
+                        text = "المستوى ${gameState.levelConfig.levelNumber}",
+                        color = Color(0xFFFFD166),
+                        fontSize = 38.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .graphicsLayer {
+                                val sc = 0.7f + 0.4f * (1f - (1f - minOf(bp / 0.3f, 1f)) * (1f - minOf(bp / 0.3f, 1f)))
+                                scaleX = sc
+                                scaleY = sc
+                                this.alpha = a
+                            }
+                    )
+                }
 
                 // Combo banner floating on center
                 ComboBanner(

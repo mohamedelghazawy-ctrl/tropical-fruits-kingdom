@@ -196,7 +196,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
     private var inBonusRound = false
 
     init {
-        // Automatic 5-second idle hint loop
+        // اقتراح الحركة بعد خمول: 8 ثواني، و10 ثواني من المستوى 10
         viewModelScope.launch {
             while (true) {
                 delay(500)
@@ -209,7 +209,8 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
 
                 if (isEligibleForHint) {
                     val idleMillis = System.currentTimeMillis() - lastInteractionTimestamp
-                    if (idleMillis >= 5000L && state.hintedTiles.isEmpty()) {
+                    val hintDelay = if (state.levelConfig.levelNumber >= 10) 10_000L else 8_000L
+                    if (idleMillis >= hintDelay && state.hintedTiles.isEmpty()) {
                         val needs = state.levelConfig.targetFruits
                             .mapValues { (t, n) -> n - (state.collectedFruits[t] ?: 0) }
                             .filterValues { it > 0 }
@@ -278,7 +279,9 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
                 scorePopups = emptyList(),
                 isBusyAnimating = false,
                 hintedTiles = emptySet(),
-                revived = false
+                revived = false,
+                boosterEffect = null,
+                levelSession = System.nanoTime()
             )
         }
         registerUserInteraction()
