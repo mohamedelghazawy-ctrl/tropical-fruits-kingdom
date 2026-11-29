@@ -41,6 +41,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import com.example.ui.components.IslandLiveFx
+import com.example.ui.components.drawSeaLife
+import com.example.ui.components.rememberLoopT
+import androidx.compose.ui.graphics.graphicsLayer as islandGraphicsLayer
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
@@ -147,6 +152,7 @@ fun LevelMapScreen(
 
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
+    val fxT = rememberLoopT()
     val phase by rememberInfiniteTransition(label = "sea").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -183,6 +189,7 @@ fun LevelMapScreen(
                             val from = scroll.value - 120.dp.toPx()
                             val to = scroll.value + viewportPx + 120.dp.toPx()
                             drawSeaTiles(sea, from, to)
+                            drawSeaLife(fxT.value, from, to)
                             drawRoute(doneFlags, from, to, GAP.toPx(), BOTTOM_PAD.toPx())
                         }
                 ) {
@@ -193,6 +200,7 @@ fun LevelMapScreen(
                             RescueNode(
                                 index = k,
                                 unlocked = unlockedR,
+                                fxT = fxT,
                                 stars = rescueStars[k] ?: 0,
                                 onClick = { if (unlockedR) onSelectRescue(k) },
                                 modifier = Modifier.absoluteOffset(
@@ -208,6 +216,7 @@ fun LevelMapScreen(
                             level = level,
                             unlocked = unlocked,
                             isCurrent = level.levelNumber == currentLevel,
+                            fxT = fxT,
                             stars = levelStars[level.levelNumber] ?: 0,
                             onClick = { if (unlocked) onSelectLevel(level.levelNumber) },
                             modifier = Modifier.absoluteOffset(
@@ -340,6 +349,7 @@ private fun MapNavButton(modifier: Modifier = Modifier, onClick: () -> Unit, con
 private fun RescueNode(
     index: Int,
     unlocked: Boolean,
+    fxT: State<Float>,
     stars: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -362,12 +372,15 @@ private fun RescueNode(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(modifier = Modifier.size(width = rw, height = rh), contentAlignment = Alignment.TopCenter) {
+            IslandLiveFx(fxT, 1000 + index, unlocked, 3)
             Image(
                 painter = painterResource(R.drawable.map_isle_queen),
                 contentDescription = null,
                 contentScale = ContentScale.FillBounds,
                 colorFilter = if (unlocked) null else dim,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize().islandGraphicsLayer {
+                    if (unlocked) translationY = sin(2f * PI.toFloat() * (fxT.value * 6f + index * 0.21f)) * 2.5.dp.toPx()
+                }
             )
             // صورة الملكة فوق المنصة الذهبية في قمة الجزيرة
             Image(
@@ -414,6 +427,7 @@ private fun IslandNode(
     level: LevelConfig,
     unlocked: Boolean,
     isCurrent: Boolean,
+    fxT: State<Float>,
     stars: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -449,6 +463,7 @@ private fun IslandNode(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(modifier = Modifier.size(width = w, height = h), contentAlignment = Alignment.TopCenter) {
+            IslandLiveFx(fxT, level.levelNumber, unlocked, if (boss) 2 else if (fruit == null) 1 else 0)
             if (isCurrent) CurrentRing()
             Image(
                 painter = painterResource(art),
@@ -456,7 +471,9 @@ private fun IslandNode(
                 contentScale = ContentScale.FillBounds,
                 colorFilter = if (unlocked) null else dim,
                 alpha = if (unlocked) 1f else 0.7f,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize().islandGraphicsLayer {
+                    if (unlocked) translationY = sin(2f * PI.toFloat() * (fxT.value * 6f + level.levelNumber * 0.137f)) * 2.5.dp.toPx()
+                }
             )
             // رقم المرحلة
             Box(

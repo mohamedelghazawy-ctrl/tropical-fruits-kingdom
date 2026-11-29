@@ -119,8 +119,10 @@ fun IslandScreen(
                 }.clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { selected = null }
             ) {
                 Image(painterResource(drawableId("isl_clean")), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                com.example.ui.components.IslandSeaFx()
                 val all = (Sites.ALL.map { it.id } + PALACE).sortedBy { IslandData.POS.getValue(it).second }
                 for (id in all) SiteView(engine, id, selected == id, now) { selected = id }
+                com.example.ui.components.IslandSkyFx()
             }
         }
         }

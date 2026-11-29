@@ -126,12 +126,7 @@ fun MainMenuScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         // Jungle Background image
-        Image(
-            painter = painterResource(id = R.drawable.bg_tropical_jungle),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
+        com.example.ui.components.JungleBackdrop(calm = false)
 
         // Dark gradient scrim for readability and high contrast
         Box(

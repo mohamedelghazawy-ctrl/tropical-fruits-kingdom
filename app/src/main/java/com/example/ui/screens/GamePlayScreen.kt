@@ -173,12 +173,7 @@ fun GamePlayScreen(
             }
     ) {
         // Jungle Background image
-        Image(
-            painter = painterResource(id = R.drawable.bg_tropical_jungle),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
+        com.example.ui.components.JungleBackdrop(calm = true)
 
         // Backdrop gradient
         Box(
