@@ -220,6 +220,7 @@ fun GamePlayScreen(
                     scorePopups = gameState.scorePopups,
                     particleSystem = particleSystem,
                     hintedTiles = gameState.hintedTiles,
+                    boosterEffect = gameState.boosterEffect,
                     onTileClicked = onTileClicked,
                     onSwipe = onSwipe,
                     modifier = Modifier

@@ -17,6 +17,32 @@ enum class BoosterType(val titleAr: String, val icon: String, val descriptionAr:
     COL_BLAST("شلال البرق", "🌊", "تدمير عمود كامل")
 }
 
+/** مؤثر بصري لأداة قيد الاستخدام (يُرسم فوق اللوحة). */
+data class BoosterEffect(
+    val id: Long,
+    val type: BoosterType,
+    val row: Int,
+    val col: Int
+)
+
+/** المدة الكلية للمؤثر بالمللي ثانية. */
+val BoosterType.fxDurationMs: Int
+    get() = when (this) {
+        BoosterType.HAMMER -> 950
+        BoosterType.ROW_BLAST -> 1050
+        BoosterType.COL_BLAST -> 950
+        BoosterType.SHUFFLE -> 1250
+    }
+
+/** لحظة التأثير (الضربة) التي يبدأ عندها التدمير الفعلي. */
+val BoosterType.fxImpactMs: Long
+    get() = when (this) {
+        BoosterType.HAMMER -> 470L
+        BoosterType.ROW_BLAST -> 480L
+        BoosterType.COL_BLAST -> 340L
+        BoosterType.SHUFFLE -> 620L
+    }
+
 data class ScorePopup(
     val id: Long,
     val text: String,
@@ -45,6 +71,7 @@ data class GameState(
         BoosterType.COL_BLAST to 2
     ),
     val isBusyAnimating: Boolean = false,
+    val boosterEffect: BoosterEffect? = null,
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
     val highScores: Map<Int, Int> = emptyMap(),

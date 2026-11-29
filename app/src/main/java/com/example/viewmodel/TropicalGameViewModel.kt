@@ -13,6 +13,9 @@ import com.example.island.IslandEngine
 import com.example.island.Item
 import com.example.island.Sites
 import com.example.model.BoosterType
+import com.example.model.BoosterEffect
+import com.example.model.fxDurationMs
+import com.example.model.fxImpactMs
 import com.example.model.LuckyWheel
 import com.example.model.WheelPrize
 import com.example.notify.ReadyNotifier
@@ -651,23 +654,36 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         if (currentCount <= 0) return
 
         rec(com.example.daily.MType.USE_BOOSTER)
-        val shuffled = GameEngine.shuffleBoard(state.board)
         val updatedInv = state.boosterInventory.toMutableMap()
         updatedInv[BoosterType.SHUFFLE] = currentCount - 1
 
         if (state.soundEnabled) soundHelper.playBoosterUse(BoosterType.SHUFFLE)
 
         saveInventory(updatedInv)
+        val fxId = System.nanoTime()
         _gameState.update {
             it.copy(
-                board = shuffled,
                 boosterInventory = updatedInv,
-                comboMessage = "إعصار الفواكه! 🌪️"
+                isBusyAnimating = true,
+                boosterEffect = BoosterEffect(fxId, BoosterType.SHUFFLE, 0, 0)
             )
         }
-        // تختفي الرسالة بعد لحظة بدل أن تبقى حتى المطابقة التالية
         viewModelScope.launch {
-            kotlinx.coroutines.delay(1400)
+            // الإعصار يلف أولاً ثم تتبدل الفواكه في منتصفه
+            delay(BoosterType.SHUFFLE.fxImpactMs)
+            val shuffled = GameEngine.shuffleBoard(_gameState.value.board)
+            _gameState.update {
+                it.copy(board = shuffled, comboMessage = "إعصار الفواكه! 🌪️")
+            }
+            delay((BoosterType.SHUFFLE.fxDurationMs - BoosterType.SHUFFLE.fxImpactMs).coerceAtLeast(0L))
+            _gameState.update {
+                it.copy(
+                    isBusyAnimating = false,
+                    boosterEffect = if (it.boosterEffect?.id == fxId) null else it.boosterEffect
+                )
+            }
+            delay(600)
+            // تختفي الرسالة بعد لحظة بدل أن تبقى حتى المطابقة التالية
             _gameState.update { if (it.comboMessage == "إعصار الفواكه! 🌪️") it.copy(comboMessage = null) else it }
         }
     }
@@ -690,7 +706,25 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
                     isBusyAnimating = true
                 )
             }
+            // المؤثر البصري أولاً، ثم الصوت والتدمير لحظة الضربة
+            val fxId = System.nanoTime()
+            _gameState.update {
+                it.copy(boosterEffect = BoosterEffect(fxId, booster, targetTile.row, targetTile.col))
+            }
+            delay(booster.fxImpactMs)
             if (state.soundEnabled) soundHelper.playBoosterUse(booster)
+            _gameState.update {
+                it.copy(
+                    shakeTimestamp = System.currentTimeMillis(),
+                    shakeIntensity = if (booster == BoosterType.HAMMER) 1.6f else 1.2f
+                )
+            }
+            launch {
+                delay((booster.fxDurationMs - booster.fxImpactMs).coerceAtLeast(0L))
+                _gameState.update {
+                    if (it.boosterEffect?.id == fxId) it.copy(boosterEffect = null) else it
+                }
+            }
 
             val rows = state.board.size
             val cols = state.board[0].size

@@ -55,6 +55,7 @@ fun GameBoard(
     scorePopups: List<ScorePopup>,
     particleSystem: ParticleSystem,
     hintedTiles: Set<Pair<Int, Int>> = emptySet(),
+    boosterEffect: com.example.model.BoosterEffect? = null,
     onTileClicked: (Tile) -> Unit,
     onSwipe: (fromRow: Int, fromCol: Int, toRow: Int, toCol: Int) -> Unit,
     modifier: Modifier = Modifier
@@ -181,6 +182,19 @@ fun GameBoard(
 
                 // Particle overlay layer
                 ParticleOverlay(system = particleSystem, cols = cols, rows = rows)
+
+                // Booster visual effect layer (hammer / sun beam / lightning / tornado)
+                boosterEffect?.let { fx ->
+                    key(fx.id) {
+                        BoosterEffectOverlay(
+                            effect = fx,
+                            rows = rows,
+                            cols = cols,
+                            cellWidthPx = cellWidthPx,
+                            cellHeightPx = cellHeightPx
+                        )
+                    }
+                }
             }
             }
         }
