@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -32,21 +37,28 @@ import com.example.R
 import com.example.model.GameState
 import com.example.model.GameStatus
 
-private enum class QueenPose { IDLE, CHEER, SCARED, RELIEF }
+private enum class QueenPose { IDLE, CHEER, WAVE, SCARED, RELIEF }
 
-private fun poseFor(s: GameState): QueenPose = when {
+private fun poseFor(s: GameState, waving: Boolean): QueenPose = when {
     s.status == GameStatus.WON -> QueenPose.RELIEF
     s.status == GameStatus.LOST -> QueenPose.SCARED
     s.boosterEffect != null || s.comboMessage != null -> QueenPose.CHEER
     s.movesRemaining <= 3 -> QueenPose.SCARED
+    waving -> QueenPose.WAVE
     else -> QueenPose.IDLE
 }
 
+// الوقفة العادية (ماسكة الصولجان) = queen_wave0
 private fun poseRes(p: QueenPose): Int = when (p) {
-    QueenPose.IDLE -> R.drawable.queen_idle
-    QueenPose.CHEER -> R.drawable.queen_cheer
+    QueenPose.IDLE, QueenPose.CHEER, QueenPose.WAVE -> R.drawable.queen_wave0
     QueenPose.SCARED -> R.drawable.queen_scared
     QueenPose.RELIEF -> R.drawable.queen_relief
+}
+
+private fun waveRes(frame: Int): Int = when (frame) {
+    1 -> R.drawable.queen_wave1
+    2 -> R.drawable.queen_wave2
+    else -> R.drawable.queen_wave0
 }
 
 /**
@@ -55,12 +67,34 @@ private fun poseRes(p: QueenPose): Int = when (p) {
  */
 @Composable
 fun QueenPeek(gameState: GameState) {
+    val wavingState = remember { mutableStateOf(false) }
+    val frameState = remember { mutableIntStateOf(0) }
+
+    // تلويح "باي": عدة دورات ثم تعود للوقفة العادية
+    LaunchedEffect(gameState.queenWaveId) {
+        if (gameState.queenWaveId == 0L) {
+            wavingState.value = false
+            frameState.intValue = 0
+        } else {
+            wavingState.value = true
+            val seq = intArrayOf(1, 0, 2, 0)
+            for (round in 0 until 4) {
+                for (f in seq) {
+                    frameState.intValue = f
+                    delay(200)
+                }
+            }
+            frameState.intValue = 0
+            wavingState.value = false
+        }
+    }
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val side: Dp = minOf(maxWidth - 8.dp, 440.dp, maxHeight)
         val slack: Dp = (maxHeight - side) / 2
         if (slack < 36.dp) return@BoxWithConstraints
         val overlap = 12.dp
-        val visible: Dp = minOf(slack + overlap, 120.dp)
+        val visible: Dp = minOf(slack + overlap, 150.dp)
         val fullH: Dp = visible / 0.74f
 
         val bob = rememberInfiniteTransition(label = "queenBob")
@@ -69,6 +103,12 @@ fun QueenPeek(gameState: GameState) {
             targetValue = 1f,
             animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Reverse),
             label = "queenBobY"
+        )
+        val hopState = bob.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(280, easing = LinearEasing), RepeatMode.Reverse),
+            label = "queenHop"
         )
 
         Box(
@@ -79,15 +119,19 @@ fun QueenPeek(gameState: GameState) {
                 .clipToBounds(),
             contentAlignment = Alignment.TopCenter
         ) {
-            Crossfade(targetState = poseFor(gameState), label = "queenPose") { pose ->
+            Crossfade(targetState = poseFor(gameState, wavingState.value), label = "queenPose") { pose ->
+                val res = if (pose == QueenPose.WAVE) waveRes(frameState.intValue) else poseRes(pose)
                 Image(
-                    painter = painterResource(id = poseRes(pose)),
+                    painter = painterResource(id = res),
                     contentDescription = null,
                     contentScale = ContentScale.FillHeight,
                     alignment = Alignment.TopCenter,
                     modifier = Modifier
                         .requiredHeight(fullH)
-                        .graphicsLayer { translationY = -3f * dyState.value }
+                        .graphicsLayer {
+                            translationY = if (pose == QueenPose.CHEER) -22f * hopState.value
+                            else -3f * dyState.value
+                        }
                 )
             }
         }

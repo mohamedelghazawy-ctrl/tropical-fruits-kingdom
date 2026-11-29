@@ -191,6 +191,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
     val particleSystem = ParticleSystem()
 
     private var lastInteractionTimestamp: Long = System.currentTimeMillis()
+    private var lastWaveAt: Long = 0L
 
     /** أثناء جولة المكافأة تُجمَّد مدخلات اللاعب. */
     private var inBonusRound = false
@@ -201,6 +202,17 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             while (true) {
                 delay(500)
                 val state = _gameState.value
+                // الملكة تلوّح "باي" لو اللاعب ساكت 11 ثانية (ثم كل 15 ثانية خمول)
+                val nowMs = System.currentTimeMillis()
+                if (_screen.value == ScreenState.GAMEPLAY &&
+                    state.status == GameStatus.PLAYING &&
+                    !state.isBusyAnimating &&
+                    nowMs - lastInteractionTimestamp >= 11_000L &&
+                    nowMs - lastWaveAt >= 15_000L
+                ) {
+                    lastWaveAt = nowMs
+                    _gameState.update { it.copy(queenWaveId = System.nanoTime()) }
+                }
                 val isEligibleForHint = _screen.value == ScreenState.GAMEPLAY &&
                         state.status == GameStatus.PLAYING &&
                         !state.isBusyAnimating &&
@@ -233,6 +245,10 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
 
     private fun registerUserInteraction() {
         lastInteractionTimestamp = System.currentTimeMillis()
+        lastWaveAt = 0L
+        if (_gameState.value.queenWaveId != 0L) {
+            _gameState.update { it.copy(queenWaveId = 0L) }
+        }
         if (_gameState.value.hintedTiles.isNotEmpty()) {
             _gameState.update { it.copy(hintedTiles = emptySet()) }
         }
