@@ -64,7 +64,7 @@ fun QueenPeek(gameState: GameState) {
         val fullH: Dp = visible / 0.74f
 
         val bob = rememberInfiniteTransition(label = "queenBob")
-        val dy by bob.animateFloat(
+        val dyState = bob.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
             animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Reverse),
@@ -87,7 +87,7 @@ fun QueenPeek(gameState: GameState) {
                     alignment = Alignment.TopCenter,
                     modifier = Modifier
                         .requiredHeight(fullH)
-                        .graphicsLayer { translationY = -3f * dy }
+                        .graphicsLayer { translationY = -3f * dyState.value }
                 )
             }
         }
