@@ -6,7 +6,10 @@ object IslandData {
     const val ISL_H = 2400f
     const val BDS = 0.83f
     const val WORLD_W = 1400f
-    const val WORLD_H = 1875f           // = round(1400 * 2400 / 1792)
+    const val WORLD_H = 1875f
+    /** الفيديو الأصلي (720×1280) يغطي من س=173 بعرض 1055 من عالم الجزيرة، دون أي تعديل عليه. */
+    const val VIEW_X_OFF = 173f
+    const val VIEW_W = 1055f           // = round(1400 * 2400 / 1792)
     const val IFAC = WORLD_W / ISL_W
 
     /** مركز القاعدة لكل مبنى (id -> x,y). القصر id = 0. */

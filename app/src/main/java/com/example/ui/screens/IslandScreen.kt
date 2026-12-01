@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -42,6 +43,8 @@ import com.example.island.IslandData.BDS
 import com.example.island.IslandData.IFAC
 import com.example.island.IslandData.WORLD_H
 import com.example.island.IslandData.WORLD_W
+import com.example.island.IslandData.VIEW_W
+import com.example.island.IslandData.VIEW_X_OFF
 import kotlin.math.max
 import kotlin.math.min
 
@@ -87,7 +90,7 @@ fun IslandScreen(
     LaunchedEffect(version) { val nw = engine.newResidents(); if (nw.isNotEmpty()) { welcome = welcome + nw; onChanged { } } }
 
     BackHandler { if (selected != null) selected = null else onBack() }
-    val worldPxW = with(density) { WORLD_W.dp.toPx() }
+    val worldPxW = with(density) { VIEW_W.dp.toPx() }
     val worldPxH = with(density) { WORLD_H.dp.toPx() }
 
     fun clampPan(p: Offset, k: Float): Offset {
@@ -98,7 +101,7 @@ fun IslandScreen(
         return Offset(x, y)
     }
 
-    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFF7FBFC), Color(0xFFDCEEF2), Color(0xFFF2F8FA))))) {
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF1B9CB8), Color(0xFF1590A8), Color(0xFF127F99))))) {
         // العالم (الصورة + المباني) دائمًا LTR كي تتطابق الإحداثيات مع الصورة حتى في الواجهة العربية
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
@@ -114,22 +117,32 @@ fun IslandScreen(
                 }
         ) {
             if (scale > 0f) Box(
-                Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).size(WORLD_W.dp, WORLD_H.dp).graphicsLayer {
+                Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).size(VIEW_W.dp, WORLD_H.dp).graphicsLayer {
                     transformOrigin = TransformOrigin(0f, 0f); scaleX = scale; scaleY = scale; translationX = pan.x; translationY = pan.y
                 }.clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { selected = null }
             ) {
-                Image(painterResource(drawableId("isl_clean")), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-                // بحر حقيقي متحرك (فيديو) يحيط بالجزيرة؛ الصورة الثابتة أسفله احتياطاً
+                // صورة ثابتة احتياطية تظهر حتى يبدأ الفيديو
+                Box(Modifier.fillMaxSize().clipToBounds()) {
+                    Image(
+                        painterResource(drawableId("isl_clean")), null,
+                        Modifier.requiredSize(WORLD_W.dp, WORLD_H.dp).offset(x = (-VIEW_X_OFF).dp),
+                        contentScale = ContentScale.FillBounds
+                    )
+                }
+                // فيديو البحر والجزيرة كما هو بلا أي تعديل (720×1280 مُكبَّر لعرض 1055)
                 com.example.ui.components.LoopingVideoBackdrop(
                     resId = com.example.R.raw.island_sea,
-                    worldW = WORLD_W.dp,
+                    worldW = VIEW_W.dp,
                     worldH = WORLD_H.dp,
-                    videoW = 350.dp,
-                    videoH = 469.dp
+                    videoW = 360.dp,
+                    videoH = 640.dp
                 )
-                val all = (Sites.ALL.map { it.id } + PALACE).sortedBy { IslandData.POS.getValue(it).second }
-                for (id in all) SiteView(engine, id, selected == id, now) { selected = id }
-                com.example.ui.components.IslandSkyFx()
+                // المباني بإحداثيات عالم الجزيرة الأصلية، مُزاحة لتطابق إطار الفيديو
+                Box(Modifier.requiredSize(WORLD_W.dp, WORLD_H.dp).offset(x = (-VIEW_X_OFF).dp)) {
+                    val all = (Sites.ALL.map { it.id } + PALACE).sortedBy { IslandData.POS.getValue(it).second }
+                    for (id in all) SiteView(engine, id, selected == id, now) { selected = id }
+                    com.example.ui.components.IslandSkyFx()
+                }
             }
         }
         }
