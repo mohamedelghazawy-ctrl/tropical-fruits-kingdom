@@ -119,7 +119,14 @@ fun IslandScreen(
                 }.clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { selected = null }
             ) {
                 Image(painterResource(drawableId("isl_clean")), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-                com.example.ui.components.IslandSeaFx()
+                // بحر حقيقي متحرك (فيديو) يحيط بالجزيرة؛ الصورة الثابتة أسفله احتياطاً
+                com.example.ui.components.LoopingVideoBackdrop(
+                    resId = com.example.R.raw.island_sea,
+                    worldW = WORLD_W.dp,
+                    worldH = WORLD_H.dp,
+                    videoW = 350.dp,
+                    videoH = 469.dp
+                )
                 val all = (Sites.ALL.map { it.id } + PALACE).sortedBy { IslandData.POS.getValue(it).second }
                 for (id in all) SiteView(engine, id, selected == id, now) { selected = id }
                 com.example.ui.components.IslandSkyFx()
