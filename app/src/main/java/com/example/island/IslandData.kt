@@ -7,9 +7,18 @@ object IslandData {
     const val BDS = 0.83f
     const val WORLD_W = 1400f
     const val WORLD_H = 1875f
-    /** الفيديو الأصلي (720×1280) يغطي من س=173 بعرض 1055 من عالم الجزيرة، دون أي تعديل عليه. */
-    const val VIEW_X_OFF = 173f
-    const val VIEW_W = 1055f           // = round(1400 * 2400 / 1792)
+    /**
+     * نافذة الكاميرا: المنطقة التي يستطيع اللاعب رؤيتها (بوحدات dp)، وهي أكبر من عالم الجزيرة (1400×1875)
+     * لتشمل البحر حولها. الجزيرة تبدأ عند (WIN_X, WIN_Y) داخل النافذة.
+     */
+    const val VIEW_W = 1720f
+    const val VIEW_H = 2395f
+    const val WIN_X = 160f
+    const val WIN_Y = 260f
+    /** مطابقة فيديو البحر (720×1280) مع عالم الجزيرة: كل بكسل فيديو = 3.046 وحدة عالم، والبكسل (0,0) عند (-436,-978). */
+    const val VIDEO_K = 3.046f
+    const val VIDEO_OX = -436f + WIN_X
+    const val VIDEO_OY = -978f + WIN_Y
     const val IFAC = WORLD_W / ISL_W
 
     /** مركز القاعدة لكل مبنى (id -> x,y). القصر id = 0. */

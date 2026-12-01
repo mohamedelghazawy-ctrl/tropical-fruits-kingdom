@@ -16,7 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -44,7 +43,12 @@ import com.example.island.IslandData.IFAC
 import com.example.island.IslandData.WORLD_H
 import com.example.island.IslandData.WORLD_W
 import com.example.island.IslandData.VIEW_W
-import com.example.island.IslandData.VIEW_X_OFF
+import com.example.island.IslandData.VIEW_H
+import com.example.island.IslandData.WIN_X
+import com.example.island.IslandData.WIN_Y
+import com.example.island.IslandData.VIDEO_K
+import com.example.island.IslandData.VIDEO_OX
+import com.example.island.IslandData.VIDEO_OY
 import kotlin.math.max
 import kotlin.math.min
 
@@ -91,7 +95,7 @@ fun IslandScreen(
 
     BackHandler { if (selected != null) selected = null else onBack() }
     val worldPxW = with(density) { VIEW_W.dp.toPx() }
-    val worldPxH = with(density) { WORLD_H.dp.toPx() }
+    val worldPxH = with(density) { VIEW_H.dp.toPx() }
 
     fun clampPan(p: Offset, k: Float): Offset {
         val w = worldPxW * k; val h = worldPxH * k
@@ -106,7 +110,12 @@ fun IslandScreen(
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
             Modifier.fillMaxSize().onSizeChanged { viewport = it
-                if (scale == 0f && it.width > 0) { scale = max(0.34f, max(it.width / worldPxW, it.height / worldPxH)); pan = clampPan(Offset.Zero, scale) } }
+                if (scale == 0f && it.width > 0) {
+                    scale = max(0.34f, max(it.width / worldPxW, it.height / worldPxH))
+                    val d = density.density
+                    // نبدأ والجزيرة في منتصف الشاشة (مركزها س=700 من عالم الجزيرة) وقمة القصر قرب الأعلى
+                    pan = clampPan(Offset(it.width / 2f - (WIN_X + 700f) * d * scale, it.height * 0.12f - (WIN_Y + 280f) * d * scale), scale)
+                } }
                 .pointerInput(Unit) {
                     detectTransformGestures { centroid, dp_, zoom, _ ->
                         val kMin = max(0.28f, max(viewport.width / worldPxW, viewport.height / worldPxH))
@@ -116,29 +125,23 @@ fun IslandScreen(
                     }
                 }
         ) {
+            // فيديو البحر والجزيرة: طبقة أصلية تُحرَّك بمصفوفة (setTransform) لتتبع تحريك وتكبير العالم
+            if (scale > 0f) com.example.ui.components.WorldVideoLayer(
+                resId = com.example.R.raw.island_sea,
+                scale = { scale },
+                pan = { pan },
+                density = density.density,
+                videoK = VIDEO_K,
+                originX = VIDEO_OX,
+                originY = VIDEO_OY
+            )
             if (scale > 0f) Box(
-                Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).size(VIEW_W.dp, WORLD_H.dp).graphicsLayer {
+                Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).size(VIEW_W.dp, VIEW_H.dp).graphicsLayer {
                     transformOrigin = TransformOrigin(0f, 0f); scaleX = scale; scaleY = scale; translationX = pan.x; translationY = pan.y
                 }.clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { selected = null }
             ) {
-                // صورة ثابتة احتياطية تظهر حتى يبدأ الفيديو
-                Box(Modifier.fillMaxSize().clipToBounds()) {
-                    Image(
-                        painterResource(drawableId("isl_clean")), null,
-                        Modifier.requiredSize(WORLD_W.dp, WORLD_H.dp).offset(x = (-VIEW_X_OFF).dp),
-                        contentScale = ContentScale.FillBounds
-                    )
-                }
-                // فيديو البحر والجزيرة كما هو بلا أي تعديل (720×1280 مُكبَّر لعرض 1055)
-                com.example.ui.components.LoopingVideoBackdrop(
-                    resId = com.example.R.raw.island_sea,
-                    worldW = VIEW_W.dp,
-                    worldH = WORLD_H.dp,
-                    videoW = 360.dp,
-                    videoH = 640.dp
-                )
-                // المباني بإحداثيات عالم الجزيرة الأصلية، مُزاحة لتطابق إطار الفيديو
-                Box(Modifier.requiredSize(WORLD_W.dp, WORLD_H.dp).offset(x = (-VIEW_X_OFF).dp)) {
+                // المباني بإحداثيات عالم الجزيرة الأصلية (1400×1875) مُزاحة داخل نافذة الكاميرا
+                Box(Modifier.requiredSize(WORLD_W.dp, WORLD_H.dp).offset(x = WIN_X.dp, y = WIN_Y.dp)) {
                     val all = (Sites.ALL.map { it.id } + PALACE).sortedBy { IslandData.POS.getValue(it).second }
                     for (id in all) SiteView(engine, id, selected == id, now) { selected = id }
                     com.example.ui.components.IslandSkyFx()
