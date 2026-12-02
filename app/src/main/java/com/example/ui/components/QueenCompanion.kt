@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
@@ -127,7 +129,9 @@ fun QueenPeek(gameState: GameState) {
                     contentScale = ContentScale.FillHeight,
                     alignment = Alignment.TopCenter,
                     modifier = Modifier
-                        .requiredHeight(fullH)
+                        // محاذاة للأعلى: requiredHeight وحده كان يوسّط الصورة الأطول من الصندوق فيُقصّ التاج
+                        .wrapContentHeight(align = Alignment.Top, unbounded = true)
+                        .height(fullH)
                         .graphicsLayer {
                             translationY = if (pose == QueenPose.CHEER) -22f * hopState.value
                             else -3f * dyState.value
