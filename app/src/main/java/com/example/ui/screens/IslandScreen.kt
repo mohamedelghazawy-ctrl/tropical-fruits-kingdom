@@ -151,6 +151,13 @@ fun IslandScreen(
                     for (id in all) SiteView(engine, id, selected == id, now) { selected = id }
                     com.example.ui.components.IslandSkyFx()
                 }
+                // مراكب المرفأ على البحر (بإحداثيات النافذة؛ تتحرك مع الفيديو والعالم)
+                if (engine.boatCount() > 0) com.example.ui.components.IslandBoatsFx(
+                    count = engine.boatCount(),
+                    boatEnd = { i -> engine.s.boats.getOrNull(i)?.end ?: -1L },
+                    tripMs = { engine.tripMs() },
+                    offX = WIN_X, offY = WIN_Y
+                )
             }
         }
         }
