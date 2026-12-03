@@ -7,6 +7,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -75,6 +77,7 @@ fun IslandScreen(
     version: Int,
     onChanged: (block: IslandEngine.() -> Unit) -> Unit,
     onAdSpeedUp: (Int) -> Unit,
+    onAdBoat: (Int) -> Unit,
     onAdBuilder: () -> Unit,
     onAdDouble: (Int) -> Unit,
     bagCount: (Item) -> Int,
@@ -83,6 +86,8 @@ fun IslandScreen(
     @Suppress("UNUSED_EXPRESSION") version
     val now = System.currentTimeMillis()
     var selected by remember { mutableStateOf<Int?>(null) }
+    // أي مكافأة إعلانية تمر عبر نافذة الإعلان المكافِئ (تُمنح فقط بعد اكتماله)
+    var adReq by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var scale by remember { mutableFloatStateOf(0f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     var viewport by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
@@ -170,7 +175,19 @@ fun IslandScreen(
             Surface(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding(),
                 shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp), color = Color(0xE6102A3A), tonalElevation = 6.dp
-            ) { SiteSheet(engine, id, now, onChanged, onAdSpeedUp, onAdBuilder, onAdDouble, bagCount) }
+            ) {
+                SiteSheet(
+                    engine, id, now, onChanged,
+                    onAdSpeedUp = { x -> adReq = "تسريع البناء" to { onAdSpeedUp(x) } },
+                    onAdBoat = { x -> adReq = "وصول المركب فورًا" to { onAdBoat(x) } },
+                    onAdBuilder = { adReq = "بنّاء إضافي ٢٤ ساعة" to { onAdBuilder() } },
+                    onAdDouble = { x -> adReq = "مضاعفة الإنتاج" to { onAdDouble(x) } },
+                    bagCount = bagCount
+                )
+            }
+        }
+        adReq?.let { req ->
+            com.example.ads.AdGateDialog(req.first, onReward = { req.second(); adReq = null }, onCancel = { adReq = null })
         }
 
         // إشعارات (اكتمال بناء، وصول مراكب…)
@@ -259,14 +276,14 @@ private fun Tag(text: String, cx: Float, y: Float, selected: Boolean, built: Boo
 @Composable
 private fun SiteSheet(
     engine: IslandEngine, id: Int, now: Long,
-    onChanged: (IslandEngine.() -> Unit) -> Unit, onAdSpeedUp: (Int) -> Unit, onAdBuilder: () -> Unit, onAdDouble: (Int) -> Unit,
+    onChanged: (IslandEngine.() -> Unit) -> Unit, onAdSpeedUp: (Int) -> Unit, onAdBoat: (Int) -> Unit, onAdBuilder: () -> Unit, onAdDouble: (Int) -> Unit,
     bagCount: (Item) -> Int
 ) {
     val site = Sites.of(id)
     val lv = engine.lvOf(id)
     val q = engine.inQ(id)
     var pick by remember(id) { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().heightIn(max = 470.dp).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("${if (id == PALACE) "قصر الملكة" else site.name} — المستوى ${fa(lv)}", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
         Text(site.perk, color = Color(0xFFBFE9FF), fontSize = 13.sp)
 
@@ -325,27 +342,81 @@ private fun SiteSheet(
             }) { Text("🌠 اطلب أمنية اليوم") }
             msg?.let { Text(it, color = Color(0xFFFFD166)) }
         }
-        if (id == Sites.PORT && lv >= 1) PortPanel(engine, now, onChanged, bagCount)
+        if (id == Sites.PORT && lv >= 1) PortPanel(engine, now, onChanged, onAdBoat, bagCount)
+    }
+}
+
+private fun itemEmoji(it: Item) = when (it) { Item.HAMMER -> "🔨"; Item.SHUFFLE -> "🌪️"; Item.ROW -> "⚡"; Item.COL -> "🌊" }
+private fun itemName(it: Item) = when (it) { Item.HAMMER -> "مطرقة"; Item.SHUFFLE -> "إعصار"; Item.ROW -> "برق"; Item.COL -> "موجة" }
+
+@Composable
+private fun ItemPick(it: Item, selected: Boolean, enabled: Boolean, count: Int?, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier.clip(shape).background(if (selected) Color(0x6600B4D8) else Color(0x33FFFFFF))
+            .border(if (selected) 2.dp else 1.dp, if (selected) Color(0xFF90E0EF) else Color(0x44FFFFFF), shape)
+            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(itemEmoji(it), fontSize = 20.sp, color = Color.White.copy(alpha = if (enabled) 1f else .4f))
+        Text(itemName(it), fontSize = 10.sp, color = Color.White.copy(alpha = if (enabled) 1f else .4f))
+        if (count != null) Text("×${fa(count)}", fontSize = 10.sp, color = Color(0xFFFFD166).copy(alpha = if (enabled) 1f else .4f))
     }
 }
 
 @Composable
-private fun PortPanel(engine: IslandEngine, now: Long, onChanged: (IslandEngine.() -> Unit) -> Unit, bagCount: (Item) -> Int) {
+private fun PortPanel(engine: IslandEngine, now: Long, onChanged: (IslandEngine.() -> Unit) -> Unit, onAdBoat: (Int) -> Unit, bagCount: (Item) -> Int) {
+    val lv = engine.lvOf(Sites.PORT)
     val qty = engine.tripQty()
-    Text("الحقيبة: 🔨${fa(bagCount(Item.HAMMER))}  🌪️${fa(bagCount(Item.SHUFFLE))}  ⚡${fa(bagCount(Item.ROW))}  🌊${fa(bagCount(Item.COL))}", color = Color.White, fontSize = 13.sp)
+    val all = Item.values().toList()
+    Text("⚓ المراكب ${fa(engine.boatCount())} · حمولة الرحلة ${fa(qty)} قطع · مدة الرحلة ${fmtMs(engine.tripMs())}", color = Color(0xFFBFE9FF), fontSize = 13.sp)
+    if (lv < 20) {
+        val nb = engine.boatCount(lv + 1); val nq = engine.tripQty(lv + 1)
+        val perks = buildList {
+            if (nb > engine.boatCount()) add("مركب إضافي")
+            if (nq > qty) add("حمولة ${fa(nq)} قطع")
+            add("رحلة أسرع")
+        }
+        Text("⬆ المستوى ${fa(lv + 1)}: ${perks.joinToString(" · ")}", color = Color(0xFF7FD184), fontSize = 12.sp)
+    }
     for (i in 0 until engine.boatCount()) {
         val b = engine.s.boats.getOrNull(i)
-        if (b != null) Text("⛵ مركب ${fa(i + 1)}: ${fmtMs(b.end - now)}", color = Color.White)
-        else Column {
-            Text("⛵ مركب ${fa(i + 1)} جاهز — الرحلة: ${fa(qty)} قطع", color = Color(0xFFBFE9FF), fontSize = 13.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (it in listOf(Item.HAMMER, Item.SHUFFLE)) {
-                    OutlinedButton(enabled = bagCount(it) >= qty, onClick = { onChanged { boatGo(i, true, it, null, qty, System.currentTimeMillis()) } }) {
-                        Text("بِع ${if (it == Item.HAMMER) "🔨" else "🌪️"} 💎${fa(qty * it.sell)}", fontSize = 12.sp)
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0x22FFFFFF)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (b != null) {
+                val total = engine.tripMs().coerceAtLeast(1)
+                val left = (b.end - now).coerceAtLeast(0)
+                Text("⛵ مركب ${fa(i + 1)} في البحر — يصل بعد ${fmtMs(left)}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                val route = if (b.sell) "${fa(b.n)}×${itemEmoji(b.give)}  ←  💎${fa(b.n * b.give.sell)}" else "${fa(b.n)}×${itemEmoji(b.give)}  ←  ${fa(b.n)}×${itemEmoji(b.get!!)}"
+                Text(route, color = Color(0xFFFFD166), fontSize = 14.sp)
+                LinearProgressIndicator(progress = { (1f - left.toFloat() / total).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
+                Button(onClick = { onAdBoat(i) }, modifier = Modifier.fillMaxWidth()) { Text("📺 شاهد إعلانًا: يصل المركب فورًا") }
+            } else {
+                var mode by remember(i) { mutableStateOf(0) }
+                var give by remember(i) { mutableStateOf(Item.HAMMER) }
+                var get by remember(i) { mutableStateOf(Item.SHUFFLE) }
+                Text("⛵ مركب ${fa(i + 1)} جاهز للإبحار", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (mode == 0) Button(onClick = { mode = 0 }) { Text("💎 بيع") } else OutlinedButton(onClick = { mode = 0 }) { Text("💎 بيع") }
+                    if (mode == 1) Button(onClick = { mode = 1 }) { Text("🔄 تبادل") } else OutlinedButton(onClick = { mode = 1 }) { Text("🔄 تبادل") }
+                }
+                Text(if (mode == 0) "اختر ما تبيعه (${fa(qty)} قطع في الرحلة):" else "أعطِ:", color = Color(0xFFBFE9FF), fontSize = 12.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (it in all) ItemPick(it, give == it, bagCount(it) >= qty, bagCount(it)) { give = it; if (get == it) get = all.first { x -> x != it } }
+                }
+                if (mode == 1) {
+                    Text("خذ بدلها:", color = Color(0xFFBFE9FF), fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (it in all) ItemPick(it, get == it, it != give, null) { get = it }
                     }
                 }
-                OutlinedButton(enabled = bagCount(Item.HAMMER) >= qty, onClick = { onChanged { boatGo(i, false, Item.HAMMER, Item.SHUFFLE, qty, System.currentTimeMillis()) } }) { Text("🔨→🌪️", fontSize = 12.sp) }
-                OutlinedButton(enabled = bagCount(Item.SHUFFLE) >= qty, onClick = { onChanged { boatGo(i, false, Item.SHUFFLE, Item.HAMMER, qty, System.currentTimeMillis()) } }) { Text("🌪️→🔨", fontSize = 12.sp) }
+                val canGo = bagCount(give) >= qty && (mode == 0 || get != give)
+                Button(
+                    enabled = canGo, modifier = Modifier.fillMaxWidth(),
+                    onClick = { onChanged { if (mode == 0) boatGo(i, true, give, null, qty, System.currentTimeMillis()) else boatGo(i, false, give, get, qty, System.currentTimeMillis()) } }
+                ) {
+                    Text(if (mode == 0) "أبحر: ${fa(qty)}×${itemEmoji(give)} ← 💎${fa(qty * give.sell)}" else "أبحر: ${fa(qty)}×${itemEmoji(give)} ← ${fa(qty)}×${itemEmoji(get)}")
+                }
+                if (bagCount(give) < qty) Text("ينقصك ${fa(qty - bagCount(give))} من ${itemName(give)} في الحقيبة", color = Color(0xFFFFD166), fontSize = 12.sp)
             }
         }
     }

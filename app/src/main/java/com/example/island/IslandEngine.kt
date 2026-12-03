@@ -163,9 +163,11 @@ class IslandEngine(val s: IslandState = IslandState(), val rng: Random = Random.
     fun readyList(now: Long) = listOf(Sites.MARKET, Sites.WORKSHOP, Sites.MILL).filter { has(it) && worked(it) && prodVal(it, now) >= (if (it == Sites.MARKET) 10 else 1) }
 
     // ---- المرفأ والإسطبل والقاعة والحديقة والحركات
-    fun boatCount() = if (has(Sites.PORT)) 1 + lvOf(Sites.PORT) / 5 else 0
-    fun tripQty() = 2 + lvOf(Sites.PORT) / 4
-    fun tripMs() = (max(2.0, 5 * (1 - .02 * lvOf(Sites.PORT))) * 60_000 * penalty()).toLong()
+    fun boatCount(l: Int = lvOf(Sites.PORT)) = if (has(Sites.PORT)) 1 + l / 5 else 0
+    fun tripQty(l: Int = lvOf(Sites.PORT)) = 2 + l / 4
+    fun tripMs(l: Int = lvOf(Sites.PORT)) = (max(2.0, 5 * (1 - .02 * l)) * 60_000 * penalty()).toLong()
+    /** إعلان: يصل المركب فورًا (يُسلَّم عند الاستدعاء التالي لـ tick). */
+    fun speedUpBoat(i: Int, now: Long) { s.boats.getOrNull(i)?.let { it.end = now } }
     fun boatGo(i: Int, sell: Boolean, give: Item, get: Item?, n: Int, now: Long): Boolean {
         while (s.boats.size < boatCount()) s.boats.add(null)
         if (i !in s.boats.indices || s.boats[i] != null || !worked(Sites.PORT) || s.inv.getValue(give) < n || n > tripQty()) return false

@@ -135,6 +135,7 @@ fun TropicalCrushApp(viewModel: TropicalGameViewModel) {
                 onChanged = { op -> viewModel.withBag { op() } },
                 // TODO(AdMob): استبدل بإظهار إعلان مكافأة حقيقي ثم نفّذ المكافأة عند اكتماله
                 onAdSpeedUp = { id -> viewModel.withBag { speedUpByAd(id); tick(System.currentTimeMillis()) } },
+                onAdBoat = { i -> viewModel.withBag { speedUpBoat(i, System.currentTimeMillis()); tick(System.currentTimeMillis()) } },
                 onAdBuilder = { viewModel.withBag { grantAdBuilder(System.currentTimeMillis()) } },
                 onAdDouble = { id -> viewModel.withBag { collect(id, true, System.currentTimeMillis()) } },
                 bagCount = { item ->
