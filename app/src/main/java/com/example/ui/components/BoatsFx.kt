@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -104,7 +105,7 @@ private fun DrawScope.drawBoat(at: Pt, angleDeg: Float, u: Float, speed: Float, 
         drawPath(deck, Color(0xFFD9A066))
         // الشراع (من الأعلى) وسارية
         val sail = Path().apply {
-            moveTo(-14f, 0f); quadTo(0f, -22f, 16f, -3f); quadTo(2f, -6f, -14f, 0f); close()
+            moveTo(-14f, 0f); quadraticTo(0f, -22f, 16f, -3f); quadraticTo(2f, -6f, -14f, 0f); close()
         }
         drawPath(sail, Color(0xFFFDFDFD))
         drawPath(sail, Color(0xFFE63946), style = Stroke(width = 1.4f))
