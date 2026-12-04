@@ -65,7 +65,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                 }
             } else {
                 Image(
-                    painter = painterResource(R.drawable.splash_queen), contentDescription = null,
+                    painter = painterResource(if (com.example.i18n.L.isAr) R.drawable.splash_queen else R.drawable.splash_queen_en), contentDescription = null,
                     modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
                 )
             }
