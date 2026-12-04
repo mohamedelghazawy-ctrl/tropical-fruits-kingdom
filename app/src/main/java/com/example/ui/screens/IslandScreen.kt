@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.i18n.L
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -54,11 +56,11 @@ import com.example.island.IslandData.VIDEO_OY
 import kotlin.math.max
 import kotlin.math.min
 
-private fun fa(n: Int): String = n.toString().map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("")
+private fun fa(n: Int): String = L.digits(n.toString())
 private fun fmtMs(ms: Long): String {
     val t = (ms / 1000).coerceAtLeast(0); val h = t / 3600; val m = (t % 3600) / 60; val sec = t % 60
     val raw = if (h > 0) "$h:${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}" else "$m:${sec.toString().padStart(2, '0')}"
-    return raw.map { c -> if (c in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[c - '0'] else c }.joinToString("")
+    return L.digits(raw)
 }
 
 @Composable
@@ -185,10 +187,10 @@ fun IslandScreen(
             ) {
                 SiteSheet(
                     engine, id, now, onChanged,
-                    onAdSpeedUp = { x -> adReq = "تسريع البناء" to { onAdSpeedUp(x) } },
-                    onAdBoat = { x -> adReq = "وصول المركب فورًا" to { onAdBoat(x) } },
-                    onAdBuilder = { adReq = "بنّاء إضافي ٢٤ ساعة" to { onAdBuilder() } },
-                    onAdDouble = { x -> adReq = "مضاعفة الإنتاج" to { onAdDouble(x) } },
+                    onAdSpeedUp = { x -> adReq = L.t("تسريع البناء") to { onAdSpeedUp(x) } },
+                    onAdBoat = { x -> adReq = L.t("وصول المركب فورًا") to { onAdBoat(x) } },
+                    onAdBuilder = { adReq = L.t("بنّاء إضافي ٢٤ ساعة") to { onAdBuilder() } },
+                    onAdDouble = { x -> adReq = L.t("مضاعفة الإنتاج") to { onAdDouble(x) } },
                     bagCount = bagCount
                 )
             }
@@ -207,13 +209,13 @@ fun IslandScreen(
         welcome.firstOrNull()?.let { idx ->
             AlertDialog(
                 onDismissRequest = { welcome = welcome.drop(1) },
-                confirmButton = { TextButton(onClick = { welcome = welcome.drop(1) }) { Text("أهلًا بك! 👋") } },
-                title = { Text("ساكن جديد يصل إلى الجزيرة") },
+                confirmButton = { TextButton(onClick = { welcome = welcome.drop(1) }) { Text(L.t("أهلًا بك! 👋")) } },
+                title = { Text(L.t("ساكن جديد يصل إلى الجزيرة")) },
                 text = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                         Image(painterResource(drawableId("resident_$idx")), null, Modifier.size(96.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                         Spacer(Modifier.height(8.dp)); Text(IslandData.RESIDENTS[idx % IslandData.RESIDENTS.size], fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                        Text("رحّب به — وعيّنه في أحد المباني", textAlign = TextAlign.Center)
+                        Text(L.t("رحّب به — وعيّنه في أحد المباني"), textAlign = TextAlign.Center)
                     }
                 }
             )
@@ -234,7 +236,7 @@ private fun SiteView(engine: IslandEngine, id: Int, selected: Boolean, now: Long
     val built = engine.has(id)
     val building = engine.inQ(id) != null
     val dpX = px * IFAC; val dpY = py * IFAC
-    val name = if (id == PALACE) "قصر الملكة" else site.name
+    val name = if (id == PALACE) L.t("قصر الملكة") else site.name
     if (id == PALACE) {
         // منطقة اللمس تغطي القصر كله (البرجين والقبة والواجهة) دون الخروج عن شكله — بإحداثيات صورة الجزيرة
         val ms = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
@@ -291,25 +293,25 @@ private fun SiteSheet(
     val q = engine.inQ(id)
     var pick by remember(id) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().heightIn(max = 470.dp).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("${if (id == PALACE) "قصر الملكة" else site.name} — المستوى ${fa(lv)}", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+        Text(L.f("{0} — المستوى {1}", if (id == PALACE) L.t("قصر الملكة") else site.name, fa(lv)), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
         Text(site.perk, color = Color(0xFFBFE9FF), fontSize = 13.sp)
 
         // بناء / ترقية
         if (q != null) {
             val total = (q.end - q.start).coerceAtLeast(1)
             LinearProgressIndicator(progress = { ((now - q.start).toFloat() / total).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
-            Text("🚧 يُبنى… ${fmtMs(q.end - now)}", color = Color.White)
-            com.example.ui.components.AdGlowButton("شاهد إعلانًا: −٣٠ دقيقة", { onAdSpeedUp(id) }, Modifier.fillMaxWidth())
+            Text(L.f("🚧 يُبنى… {0}", fmtMs(q.end - now)), color = Color.White)
+            com.example.ui.components.AdGlowButton(L.t("شاهد إعلانًا: −٣٠ دقيقة"), { onAdSpeedUp(id) }, Modifier.fillMaxWidth())
         } else {
             val up = engine.canUp(id, now)
             if (!up.maxed && !site.soon) {
                 Button(enabled = up.ok, onClick = { onChanged { startBuild(id, System.currentTimeMillis()) } }, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (lv == 0) "رمّم" else "ارفع إلى ${fa(up.n)}")
+                    Text(if (lv == 0) L.t("رمّم") else L.f("ارفع إلى {0}", fa(up.n)))
                     Text("  💎${fa(up.cost)} · ⏱ ${fmtMs(up.ms)}", fontSize = 12.sp)
                 }
                 if (!up.ok && up.why.isNotEmpty()) Text(up.why, color = Color(0xFFFFD166), fontSize = 13.sp)
-                if (up.why == "كل البنّائين مشغولون") com.example.ui.components.AdGlowButton("بنّاء إضافي ٢٤ ساعة", onAdBuilder, Modifier.fillMaxWidth())
-            } else if (up.maxed) Text("بلغ أقصى مستوى ✨", color = Color(0xFF7FD184))
+                if (up.why == L.t("كل البنّائين مشغولون")) com.example.ui.components.AdGlowButton(L.t("بنّاء إضافي ٢٤ ساعة"), onAdBuilder, Modifier.fillMaxWidth())
+            } else if (up.maxed) Text(L.t("بلغ أقصى مستوى ✨"), color = Color(0xFF7FD184))
         }
 
         if (lv >= 1 && site.needsWorker) {
@@ -318,10 +320,10 @@ private fun SiteSheet(
                 if (w >= 0) {
                     Image(painterResource(drawableId("resident_$w")), null, Modifier.size(40.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                     Text("  ${IslandData.RESIDENTS[w % IslandData.RESIDENTS.size]}", color = Color.White, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { onChanged { setWorker(id, -1, System.currentTimeMillis()) } }) { Text("أزِل العامل") }
+                    TextButton(onClick = { onChanged { setWorker(id, -1, System.currentTimeMillis()) } }) { Text(L.t("أزِل العامل")) }
                 } else {
-                    Text(if (engine.workerFree(id)) "يعمل بلا عامل (حتى المستوى ${fa(FREE_MARKET_LV)})" else "⚠ لا يوجد عامل", color = Color(0xFFFFD166), modifier = Modifier.weight(1f))
-                    TextButton(onClick = { pick = !pick }) { Text("عيّن عاملًا") }
+                    Text(if (engine.workerFree(id)) L.f("يعمل بلا عامل (حتى المستوى {0})", fa(FREE_MARKET_LV)) else L.t("⚠ لا يوجد عامل"), color = Color(0xFFFFD166), modifier = Modifier.weight(1f))
+                    TextButton(onClick = { pick = !pick }) { Text(L.t("عيّن عاملًا")) }
                 }
             }
             if (pick) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -336,17 +338,17 @@ private fun SiteSheet(
 
         if (lv >= 1 && engine.produces(id)) {
             val v = engine.prodVal(id, now); val cap = engine.prodCap(id)
-            Text("المخزون: ${fa(v.toInt())} / ${fa(cap.toInt())}", color = Color.White)
+            Text(L.f("المخزون: {0} / {1}", fa(v.toInt()), fa(cap.toInt())), color = Color.White)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(enabled = v >= 1 && engine.worked(id), onClick = { onChanged { collect(id, false, System.currentTimeMillis()) } }) { Text("اجمع") }
-                com.example.ui.components.AdGlowButton("×٢", { onAdDouble(id) }, enabled = v >= 1 && engine.worked(id), big = true)
+                Button(enabled = v >= 1 && engine.worked(id), onClick = { onChanged { collect(id, false, System.currentTimeMillis()) } }) { Text(L.t("اجمع")) }
+                com.example.ui.components.AdGlowButton(L.t("×٢"), { onAdDouble(id) }, enabled = v >= 1 && engine.worked(id), big = true)
             }
         }
         if (id == Sites.FOUNTAIN && lv >= 1) {
             var msg by remember { mutableStateOf<String?>(null) }
             Button(onClick = {
-                onChanged { val r = wish(System.currentTimeMillis(), java.util.TimeZone.getDefault().rawOffset.toLong()); msg = r?.let { (k, a) -> "حصلت على ${fa(a)} ${if (k == "gems") "💎" else if (k == "hammer") "🔨" else "🌪️"}" } ?: "استُخدمت أمنية اليوم، عُد غدًا ✨" }
-            }) { Text("🌠 اطلب أمنية اليوم") }
+                onChanged { val r = wish(System.currentTimeMillis(), java.util.TimeZone.getDefault().rawOffset.toLong()); msg = r?.let { (k, a) -> L.f("حصلت على {0} {1}", fa(a), if (k == "gems") "💎" else if (k == "hammer") "🔨" else "🌪️") } ?: L.t("استُخدمت أمنية اليوم، عُد غدًا ✨") }
+            }) { Text(L.t("🌠 اطلب أمنية اليوم")) }
             msg?.let { Text(it, color = Color(0xFFFFD166)) }
         }
         if (id == Sites.PORT && lv >= 1) PortPanel(engine, now, onChanged, onAdBoat, bagCount)
@@ -354,7 +356,7 @@ private fun SiteSheet(
 }
 
 private fun itemEmoji(it: Item) = when (it) { Item.HAMMER -> "🔨"; Item.SHUFFLE -> "🌪️"; Item.ROW -> "⚡"; Item.COL -> "🌊" }
-private fun itemName(it: Item) = when (it) { Item.HAMMER -> "مطرقة"; Item.SHUFFLE -> "إعصار"; Item.ROW -> "برق"; Item.COL -> "موجة" }
+private fun itemName(it: Item) = when (it) { Item.HAMMER -> L.t("مطرقة"); Item.SHUFFLE -> L.t("إعصار"); Item.ROW -> L.t("برق"); Item.COL -> L.t("موجة") }
 
 @Composable
 private fun ItemPick(it: Item, selected: Boolean, enabled: Boolean, count: Int?, onClick: () -> Unit) {
@@ -376,15 +378,15 @@ private fun PortPanel(engine: IslandEngine, now: Long, onChanged: (IslandEngine.
     val lv = engine.lvOf(Sites.PORT)
     val qty = engine.tripQty()
     val all = Item.values().toList()
-    Text("⚓ المراكب ${fa(engine.boatCount())} · حمولة الرحلة ${fa(qty)} قطع · مدة الرحلة ${fmtMs(engine.tripMs())}", color = Color(0xFFBFE9FF), fontSize = 13.sp)
+    Text(L.f("⚓ المراكب {0} · حمولة الرحلة {1} قطع · مدة الرحلة {2}", fa(engine.boatCount()), fa(qty), fmtMs(engine.tripMs())), color = Color(0xFFBFE9FF), fontSize = 13.sp)
     if (lv < 20) {
         val nb = engine.boatCount(lv + 1); val nq = engine.tripQty(lv + 1)
         val perks = buildList {
-            if (nb > engine.boatCount()) add("مركب إضافي")
-            if (nq > qty) add("حمولة ${fa(nq)} قطع")
-            add("رحلة أسرع")
+            if (nb > engine.boatCount()) add(L.t("مركب إضافي"))
+            if (nq > qty) add(L.f("حمولة {0} قطع", fa(nq)))
+            add(L.t("رحلة أسرع"))
         }
-        Text("⬆ المستوى ${fa(lv + 1)}: ${perks.joinToString(" · ")}", color = Color(0xFF7FD184), fontSize = 12.sp)
+        Text(L.f("⬆ المستوى {0}: {1}", fa(lv + 1), perks.joinToString(" · ")), color = Color(0xFF7FD184), fontSize = 12.sp)
     }
     for (i in 0 until engine.boatCount()) {
         val b = engine.s.boats.getOrNull(i)
@@ -392,26 +394,26 @@ private fun PortPanel(engine: IslandEngine, now: Long, onChanged: (IslandEngine.
             if (b != null) {
                 val total = engine.tripMs().coerceAtLeast(1)
                 val left = (b.end - now).coerceAtLeast(0)
-                Text("⛵ مركب ${fa(i + 1)} في البحر — يصل بعد ${fmtMs(left)}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(L.f("⛵ مركب {0} في البحر — يصل بعد {1}", fa(i + 1), fmtMs(left)), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 val route = if (b.sell) "${fa(b.n)}×${itemEmoji(b.give)}  ←  💎${fa(b.n * b.give.sell)}" else "${fa(b.n)}×${itemEmoji(b.give)}  ←  ${fa(b.n)}×${itemEmoji(b.get!!)}"
                 Text(route, color = Color(0xFFFFD166), fontSize = 14.sp)
                 LinearProgressIndicator(progress = { (1f - left.toFloat() / total).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
-                com.example.ui.components.AdGlowButton("يصل المركب فورًا", { onAdBoat(i) }, Modifier.fillMaxWidth())
+                com.example.ui.components.AdGlowButton(L.t("يصل المركب فورًا"), { onAdBoat(i) }, Modifier.fillMaxWidth())
             } else {
                 var mode by remember(i) { mutableStateOf(0) }
                 var give by remember(i) { mutableStateOf(Item.HAMMER) }
                 var get by remember(i) { mutableStateOf(Item.SHUFFLE) }
-                Text("⛵ مركب ${fa(i + 1)} جاهز للإبحار", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(L.f("⛵ مركب {0} جاهز للإبحار", fa(i + 1)), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (mode == 0) Button(onClick = { mode = 0 }) { Text("💎 بيع") } else OutlinedButton(onClick = { mode = 0 }) { Text("💎 بيع") }
-                    if (mode == 1) Button(onClick = { mode = 1 }) { Text("🔄 تبادل") } else OutlinedButton(onClick = { mode = 1 }) { Text("🔄 تبادل") }
+                    if (mode == 0) Button(onClick = { mode = 0 }) { Text(L.t("💎 بيع")) } else OutlinedButton(onClick = { mode = 0 }) { Text(L.t("💎 بيع")) }
+                    if (mode == 1) Button(onClick = { mode = 1 }) { Text(L.t("🔄 تبادل")) } else OutlinedButton(onClick = { mode = 1 }) { Text(L.t("🔄 تبادل")) }
                 }
-                Text(if (mode == 0) "اختر ما تبيعه (${fa(qty)} قطع في الرحلة):" else "أعطِ:", color = Color(0xFFBFE9FF), fontSize = 12.sp)
+                Text(if (mode == 0) L.f("اختر ما تبيعه ({0} قطع في الرحلة):", fa(qty)) else L.t("أعطِ:"), color = Color(0xFFBFE9FF), fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (it in all) ItemPick(it, give == it, bagCount(it) >= qty, bagCount(it)) { give = it; if (get == it) get = all.first { x -> x != it } }
                 }
                 if (mode == 1) {
-                    Text("خذ بدلها:", color = Color(0xFFBFE9FF), fontSize = 12.sp)
+                    Text(L.t("خذ بدلها:"), color = Color(0xFFBFE9FF), fontSize = 12.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (it in all) ItemPick(it, get == it, it != give, null) { get = it }
                     }
@@ -421,9 +423,9 @@ private fun PortPanel(engine: IslandEngine, now: Long, onChanged: (IslandEngine.
                     enabled = canGo, modifier = Modifier.fillMaxWidth(),
                     onClick = { onChanged { if (mode == 0) boatGo(i, true, give, null, qty, System.currentTimeMillis()) else boatGo(i, false, give, get, qty, System.currentTimeMillis()) } }
                 ) {
-                    Text(if (mode == 0) "أبحر: ${fa(qty)}×${itemEmoji(give)} ← 💎${fa(qty * give.sell)}" else "أبحر: ${fa(qty)}×${itemEmoji(give)} ← ${fa(qty)}×${itemEmoji(get)}")
+                    Text(if (mode == 0) L.f("أبحر: {0}×{1} ← 💎{2}", fa(qty), itemEmoji(give), fa(qty * give.sell)) else L.f("أبحر: {0}×{1} ← {2}×{3}", fa(qty), itemEmoji(give), fa(qty), itemEmoji(get)))
                 }
-                if (bagCount(give) < qty) Text("ينقصك ${fa(qty - bagCount(give))} من ${itemName(give)} في الحقيبة", color = Color(0xFFFFD166), fontSize = 12.sp)
+                if (bagCount(give) < qty) Text(L.f("ينقصك {0} من {1} في الحقيبة", fa(qty - bagCount(give)), itemName(give)), color = Color(0xFFFFD166), fontSize = 12.sp)
             }
         }
     }

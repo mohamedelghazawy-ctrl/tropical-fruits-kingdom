@@ -1,5 +1,7 @@
 package com.example.viewmodel
 
+import com.example.i18n.L
+
 import android.app.Application
 import android.content.Context
 import androidx.compose.ui.geometry.Offset
@@ -116,13 +118,13 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             val b = island.s.q.minOfOrNull { it.end } ?: 0L
             if (b != lastBuildAt) {
                 lastBuildAt = b
-                if (b > 0) ReadyNotifier.schedule(app, ReadyNotifier.ID_BUILD, b, "🏗️ اكتمل البناء في جزيرة القصر!")
+                if (b > 0) ReadyNotifier.schedule(app, ReadyNotifier.ID_BUILD, b, L.t("🏗️ اكتمل البناء في جزيرة القصر!"))
                 else ReadyNotifier.cancel(app, ReadyNotifier.ID_BUILD)
             }
             val bo = island.s.boats.filterNotNull().minOfOrNull { it.end } ?: 0L
             if (bo != lastBoatAt) {
                 lastBoatAt = bo
-                if (bo > 0) ReadyNotifier.schedule(app, ReadyNotifier.ID_BOAT, bo, "⛵ وصل المركب! اجمع بضاعتك")
+                if (bo > 0) ReadyNotifier.schedule(app, ReadyNotifier.ID_BOAT, bo, L.t("⛵ وصل المركب! اجمع بضاعتك"))
                 else ReadyNotifier.cancel(app, ReadyNotifier.ID_BOAT)
             }
             // السوق والورشة والمعصرة: إشعار عندما يبلغ المخزون ٨٠٪ من السعة (وليس قبل حدّ الجمع الأدنى)
@@ -142,9 +144,9 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
                 val at = now + ((thr - v) / ratePerMs).toLong()
                 val n = thr.toInt().coerceAtLeast(1)
                 val txt = when (id) {
-                    com.example.island.Sites.MARKET -> "💎 السوق جمع حوالي $n جوهرة — اجمعها قبل ما المخزن يمتلئ!"
-                    com.example.island.Sites.WORKSHOP -> "🔨 الورشة جاهزة: $n مطرقة تنتظرك"
-                    else -> "🌪️ المعصرة جاهزة: $n إعصار ينتظرك"
+                    com.example.island.Sites.MARKET -> L.f("💎 السوق جمع حوالي {0} جوهرة — اجمعها قبل ما المخزن يمتلئ!", n)
+                    com.example.island.Sites.WORKSHOP -> L.f("🔨 الورشة جاهزة: {0} مطرقة تنتظرك", n)
+                    else -> L.f("🌪️ المعصرة جاهزة: {0} إعصار ينتظرك", n)
                 }
                 ReadyNotifier.schedule(app, nid, at, txt)
             }
@@ -152,7 +154,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             if (island.lvOf(com.example.island.Sites.FOUNTAIN) >= 1) {
                 val tz = java.util.TimeZone.getDefault().rawOffset.toLong()
                 val day = island.dayOf(now, tz)
-                if (island.s.wishDay == day) ReadyNotifier.schedule(app, ReadyNotifier.ID_WISH, (day + 1) * 86_400_000L - tz + 1_000L, "🌠 أمنية اليوم في النافورة متاحة!")
+                if (island.s.wishDay == day) ReadyNotifier.schedule(app, ReadyNotifier.ID_WISH, (day + 1) * 86_400_000L - tz + 1_000L, L.t("🌠 أمنية اليوم في النافورة متاحة!"))
                 else ReadyNotifier.cancel(app, ReadyNotifier.ID_WISH)
             } else ReadyNotifier.cancel(app, ReadyNotifier.ID_WISH)
         } catch (e: Exception) { }
@@ -164,36 +166,36 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         syncReadyNotifications()
         val w = wheelReadyAt()
         val app = getApplication<Application>()
-        if (w > System.currentTimeMillis()) ReadyNotifier.schedule(app, ReadyNotifier.ID_WHEEL, w, "🎡 عجلة الحظ جاهزة للدوران!")
+        if (w > System.currentTimeMillis()) ReadyNotifier.schedule(app, ReadyNotifier.ID_WHEEL, w, L.t("🎡 عجلة الحظ جاهزة للدوران!"))
         else ReadyNotifier.cancel(app, ReadyNotifier.ID_WHEEL)
     }
 
-    private fun ar(n: Int): String = n.toString().map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("")
+    private fun ar(n: Int): String = L.digits(n.toString())
 
     /** ما هو جاهز الآن (للجرس في القائمة الرئيسية، يعمل حتى لو إشعارات الموبايل مقفولة). */
     fun readyItems(): List<ReadyItem> {
         val now = System.currentTimeMillis()
         val out = mutableListOf<ReadyItem>()
-        if (now >= wheelReadyAt()) out += ReadyItem("🎡 عجلة الحظ جاهزة للدوران", 1)
+        if (now >= wheelReadyAt()) out += ReadyItem(L.t("🎡 عجلة الحظ جاهزة للدوران"), 1)
         val dp = dailyPending()
-        if (dp > 0) out += ReadyItem("📋 المهام اليومية: ${ar(dp)} مكافأة جاهزة", 2)
+        if (dp > 0) out += ReadyItem(L.f("📋 المهام اليومية: {0} مكافأة جاهزة", ar(dp)), 2)
         for (id in island.readyList(now)) {
             val v = kotlin.math.floor(island.prodVal(id, now)).toInt()
             out += ReadyItem(
                 when (id) {
-                    com.example.island.Sites.MARKET -> "💎 السوق: ${ar(v)} جوهرة جاهزة للجمع"
-                    com.example.island.Sites.WORKSHOP -> "🔨 الورشة: ${ar(v)} جاهزة للجمع"
-                    else -> "🌪️ المعصرة: ${ar(v)} جاهزة للجمع"
+                    com.example.island.Sites.MARKET -> L.f("💎 السوق: {0} جوهرة جاهزة للجمع", ar(v))
+                    com.example.island.Sites.WORKSHOP -> L.f("🔨 الورشة: {0} جاهزة للجمع", ar(v))
+                    else -> L.f("🌪️ المعصرة: {0} جاهزة للجمع", ar(v))
                 }, 0
             )
         }
         if (island.has(com.example.island.Sites.PORT) && island.worked(com.example.island.Sites.PORT)) {
             val free = (0 until island.boatCount()).count { island.s.boats.getOrNull(it) == null }
-            if (free > 0) out += ReadyItem("⛵ ${ar(free)} مركب جاهز للإبحار", 0)
+            if (free > 0) out += ReadyItem(L.f("⛵ {0} مركب جاهز للإبحار", ar(free)), 0)
         }
         if (island.lvOf(com.example.island.Sites.FOUNTAIN) >= 1) {
             val day = island.dayOf(now, java.util.TimeZone.getDefault().rawOffset.toLong())
-            if (island.s.wishDay != day) out += ReadyItem("🌠 أمنية اليوم في النافورة متاحة", 0)
+            if (island.s.wishDay != day) out += ReadyItem(L.t("🌠 أمنية اليوم في النافورة متاحة"), 0)
         }
         return out
     }
@@ -210,7 +212,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         prefs.edit().putLong("wheel_last", now).apply()
         rec(com.example.daily.MType.SPIN_WHEEL)
         applyPrize(prize)
-        ReadyNotifier.schedule(getApplication<Application>(), ReadyNotifier.ID_WHEEL, now + LuckyWheel.COOLDOWN_MS, "🎡 عجلة الحظ جاهزة للدوران!")
+        ReadyNotifier.schedule(getApplication<Application>(), ReadyNotifier.ID_WHEEL, now + LuckyWheel.COOLDOWN_MS, L.t("🎡 عجلة الحظ جاهزة للدوران!"))
         return idx to prize
     }
 
@@ -227,7 +229,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
 
     init {
         val w = wheelReadyAt()
-        if (w > System.currentTimeMillis()) ReadyNotifier.schedule(getApplication<Application>(), ReadyNotifier.ID_WHEEL, w, "🎡 عجلة الحظ جاهزة للدوران!")
+        if (w > System.currentTimeMillis()) ReadyNotifier.schedule(getApplication<Application>(), ReadyNotifier.ID_WHEEL, w, L.t("🎡 عجلة الحظ جاهزة للدوران!"))
         syncReadyNotifications()
         viewModelScope.launch {
             while (true) {
@@ -251,8 +253,8 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         if (k > 0) { startRescue(k); return }
         when (val g = island.gateFor(levelNum)) {
             null -> startLevel(levelNum)
-            is IslandEngine.Gate.SiteGate -> _gateMsg.value = "الطريق مغلق: رمّم ${g.site.name} في جزيرة القصر أولًا"
-            is IslandEngine.Gate.PalaceGate -> _gateMsg.value = "الطريق مغلق: ارفع قصر الملكة إلى المستوى ${g.reqLv}"
+            is IslandEngine.Gate.SiteGate -> _gateMsg.value = L.f("الطريق مغلق: رمّم {0} في جزيرة القصر أولًا", g.site.name)
+            is IslandEngine.Gate.PalaceGate -> _gateMsg.value = L.f("الطريق مغلق: ارفع قصر الملكة إلى المستوى {0}", g.reqLv)
         }
     }
 
@@ -558,11 +560,11 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             spawnMatchParticles(matchResult.matchedTiles, state.board)
 
             val comboMessage = when {
-                isLargeGroup && combo < 3 -> "تطهير خارق! 💥"
-                combo == 2 -> "رائع! 🍍"
-                combo == 3 -> "كومبو استوائي! 🌴"
-                combo == 4 -> "عاصفة الفواكه! ⚡"
-                combo >= 5 -> "سحق خارق للعادة! 🌟"
+                isLargeGroup && combo < 3 -> L.t("تطهير خارق! 💥")
+                combo == 2 -> L.t("رائع! 🍍")
+                combo == 3 -> L.t("كومبو استوائي! 🌴")
+                combo == 4 -> L.t("عاصفة الفواكه! ⚡")
+                combo >= 5 -> L.t("سحق خارق للعادة! 🌟")
                 else -> null
             }
 
@@ -683,7 +685,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
      */
     private suspend fun runBonusRound() {
         inBonusRound = true
-        _gameState.update { it.copy(isBusyAnimating = true, selectedTile = null, activeBooster = null, comboMessage = "حركات مكافأة! 🎉") }
+        _gameState.update { it.copy(isBusyAnimating = true, selectedTile = null, activeBooster = null, comboMessage = L.t("حركات مكافأة! 🎉")) }
         delay(500)
         val rounds = _gameState.value.movesRemaining.coerceAtMost(6)
         repeat(rounds) {
@@ -714,7 +716,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             _gameState.update {
                 it.copy(
                     isBusyAnimating = true,
-                    comboMessage = "لا توجد حركات ممكنة! 🔄 جاري خلط الفواكه..."
+                    comboMessage = L.t("لا توجد حركات ممكنة! 🔄 جاري خلط الفواكه...")
                 )
             }
 
@@ -726,14 +728,14 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             _gameState.update {
                 it.copy(
                     board = reshuffled,
-                    comboMessage = "تمت إعادة الترتيب! لديك حركات جديدة 🍍✨",
+                    comboMessage = L.t("تمت إعادة الترتيب! لديك حركات جديدة 🍍✨"),
                     isBusyAnimating = false
                 )
             }
 
             delay(1500)
             _gameState.update {
-                if (it.comboMessage?.contains("تمت إعادة الترتيب") == true) {
+                if (it.comboMessage?.contains(L.t("تمت إعادة الترتيب")) == true) {
                     it.copy(comboMessage = null)
                 } else it
             }
@@ -782,7 +784,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             delay(BoosterType.SHUFFLE.fxImpactMs)
             val shuffled = GameEngine.shuffleBoard(_gameState.value.board)
             _gameState.update {
-                it.copy(board = shuffled, comboMessage = "إعصار الفواكه! 🌪️")
+                it.copy(board = shuffled, comboMessage = L.t("إعصار الفواكه! 🌪️"))
             }
             delay((BoosterType.SHUFFLE.fxDurationMs - BoosterType.SHUFFLE.fxImpactMs).coerceAtLeast(0L))
             _gameState.update {
@@ -793,7 +795,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             }
             delay(600)
             // تختفي الرسالة بعد لحظة بدل أن تبقى حتى المطابقة التالية
-            _gameState.update { if (it.comboMessage == "إعصار الفواكه! 🌪️") it.copy(comboMessage = null) else it }
+            _gameState.update { if (it.comboMessage == L.t("إعصار الفواكه! 🌪️")) it.copy(comboMessage = null) else it }
         }
     }
 

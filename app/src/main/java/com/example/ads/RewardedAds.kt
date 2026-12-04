@@ -1,5 +1,7 @@
 package com.example.ads
 
+import com.example.i18n.L
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,12 +61,12 @@ object SimulatedRewardedAd : RewardedAdProvider {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("📺 $title", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(14.dp))
-                    Text(if (left > 0) "الإعلان ينتهي بعد $left…" else "✅ اكتمل الإعلان!", color = Color(0xFFFFD166), fontSize = 16.sp)
+                    Text(if (left > 0) L.f("الإعلان ينتهي بعد {0}…", left) else L.t("✅ اكتمل الإعلان!"), color = Color(0xFFFFD166), fontSize = 16.sp)
                     Spacer(Modifier.height(16.dp))
                     if (left <= 0) {
-                        Button(onClick = onReward, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text("استلام المكافأة") }
+                        Button(onClick = onReward, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(L.t("استلام المكافأة")) }
                     } else {
-                        OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text("إغلاق", color = Color.White) }
+                        OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text(L.t("إغلاق"), color = Color.White) }
                     }
                 }
             }

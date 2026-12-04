@@ -1,5 +1,7 @@
 package com.example.model
 
+import com.example.i18n.L
+
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 
@@ -11,10 +13,10 @@ enum class GameStatus {
 }
 
 enum class BoosterType(val titleAr: String, val icon: String, val descriptionAr: String) {
-    HAMMER("مطرقة جوز الهند", "🔨", "إزالة أي فاكهة بلمسة واحدة"),
-    SHUFFLE("إعصار الفواكه", "🌪️", "خلط كل الفواكه في اللوحة"),
-    ROW_BLAST("شعاع الشمس", "⚡", "تدمير صف أفقي كامل"),
-    COL_BLAST("شلال البرق", "🌊", "تدمير عمود كامل")
+    HAMMER(L.t("مطرقة جوز الهند"), "🔨", L.t("إزالة أي فاكهة بلمسة واحدة")),
+    SHUFFLE(L.t("إعصار الفواكه"), "🌪️", L.t("خلط كل الفواكه في اللوحة")),
+    ROW_BLAST(L.t("شعاع الشمس"), "⚡", L.t("تدمير صف أفقي كامل")),
+    COL_BLAST(L.t("شلال البرق"), "🌊", L.t("تدمير عمود كامل"))
 }
 
 /** مؤثر بصري لأداة قيد الاستخدام (يُرسم فوق اللوحة). */

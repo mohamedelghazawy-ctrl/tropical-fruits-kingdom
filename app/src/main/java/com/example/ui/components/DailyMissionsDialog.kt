@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.i18n.L
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -54,9 +56,9 @@ fun DailyMissionsDialog(
         Dialog(onDismissRequest = onClose) {
             Surface(shape = RoundedCornerShape(24.dp), color = Color(0xFF0E382A), border = BorderStroke(2.dp, Color(0xFF02C39A))) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("📋 المهام اليومية", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    Text(L.t("📋 المهام اليومية"), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     val st = streak()
-                    Text(if (st > 0) "🔥 سلسلة $st ${if (st == 1) "يوم" else "أيام"} متتالية" else "أنجز المهام الثلاث لتبدأ سلسلة أيام",
+                    Text(if (st > 0) L.f("🔥 سلسلة {0} {1} متتالية", st, if (st == 1) L.t("يوم") else L.t("أيام")) else L.t("أنجز المهام الثلاث لتبدأ سلسلة أيام"),
                         fontSize = 13.sp, color = Color(0xFFFFD166), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     list.forEach { m ->
                         Surface(shape = RoundedCornerShape(16.dp), color = Color(0x33FFFFFF)) {
@@ -74,9 +76,9 @@ fun DailyMissionsDialog(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text("${m.progress} / ${m.target}", fontSize = 12.sp, color = Color(0xFFBFE8DA), modifier = Modifier.weight(1f))
                                     when {
-                                        m.claimed -> Text("✔ تم الاستلام", fontSize = 13.sp, color = Color(0xFF7FD184), fontWeight = FontWeight.Bold)
+                                        m.claimed -> Text(L.t("✔ تم الاستلام"), fontSize = 13.sp, color = Color(0xFF7FD184), fontWeight = FontWeight.Bold)
                                         m.done -> Button(onClick = { onClaim(m.index); tick++ }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 2.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE76F51))) { Text("استلم 💎 ${m.reward}", fontWeight = FontWeight.Bold) }
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE76F51))) { Text(L.f("استلم 💎 {0}", m.reward), fontWeight = FontWeight.Bold) }
                                         else -> Text("💎 ${m.reward}", fontSize = 13.sp, color = Color(0xFFFFD166), fontWeight = FontWeight.Bold)
                                     }
                                 }
@@ -88,18 +90,18 @@ fun DailyMissionsDialog(
                             Text("🎁", fontSize = 30.sp)
                             Spacer(Modifier.padding(horizontal = 6.dp))
                             Column(Modifier.weight(1f)) {
-                                Text("صندوق اليوم", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                                Text("💎 ${chestReward()} + 🔨 مطرقة (يزيد مع السلسلة)", fontSize = 12.sp, color = Color(0xFFBFE8DA))
+                                Text(L.t("صندوق اليوم"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text(L.f("💎 {0} + 🔨 مطرقة (يزيد مع السلسلة)", chestReward()), fontSize = 12.sp, color = Color(0xFFBFE8DA))
                             }
                             when {
-                                chestClaimed() -> Text("✔ تم", color = Color(0xFF7FD184), fontWeight = FontWeight.Bold)
-                                chestReady() -> Button(onClick = { onClaimChest(); tick++ }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE76F51))) { Text("افتح", fontWeight = FontWeight.Bold) }
-                                else -> Text("أنهِ المهام الثلاث", fontSize = 12.sp, color = Color(0xFFBFE8DA))
+                                chestClaimed() -> Text(L.t("✔ تم"), color = Color(0xFF7FD184), fontWeight = FontWeight.Bold)
+                                chestReady() -> Button(onClick = { onClaimChest(); tick++ }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE76F51))) { Text(L.t("افتح"), fontWeight = FontWeight.Bold) }
+                                else -> Text(L.t("أنهِ المهام الثلاث"), fontSize = 12.sp, color = Color(0xFFBFE8DA))
                             }
                         }
                     }
-                    Text("تتجدد المهام كل يوم عند منتصف الليل.", fontSize = 11.sp, color = Color(0xFF8FBFAF), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                    TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("إغلاق", color = Color.White, fontSize = 16.sp) }
+                    Text(L.t("تتجدد المهام كل يوم عند منتصف الليل."), fontSize = 11.sp, color = Color(0xFF8FBFAF), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text(L.t("إغلاق"), color = Color.White, fontSize = 16.sp) }
                 }
             }
         }

@@ -1,9 +1,11 @@
 package com.example.model
 
+import com.example.i18n.L
+
 enum class SpecialType(val arabicName: String, val description: String) {
-    NONE("عادي", "فاكهة طبيعية"),
-    STRIPED_HORIZONTAL("شعاع أفقي", "ينظف صفاً كاملاً بأشعة الشمس"),
-    STRIPED_VERTICAL("شعاع عمودي", "ينظف عموداً كاملاً بأشعة الشمس"),
-    BOMB("قنبلة استوائية", "تنفجر في مساحة 3x3 بتدفق عصائر منعشة"),
-    STARFRUIT_RAINBOW("فاكهة النجمة الكونية", "تسحق كل الفواكه من نفس اللون في اللوحة!")
+    NONE(L.t("عادي"), L.t("فاكهة طبيعية")),
+    STRIPED_HORIZONTAL(L.t("شعاع أفقي"), L.t("ينظف صفاً كاملاً بأشعة الشمس")),
+    STRIPED_VERTICAL(L.t("شعاع عمودي"), L.t("ينظف عموداً كاملاً بأشعة الشمس")),
+    BOMB(L.t("قنبلة استوائية"), L.t("تنفجر في مساحة 3x3 بتدفق عصائر منعشة")),
+    STARFRUIT_RAINBOW(L.t("فاكهة النجمة الكونية"), L.t("تسحق كل الفواكه من نفس اللون في اللوحة!"))
 }

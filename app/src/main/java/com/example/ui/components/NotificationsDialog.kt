@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.i18n.L
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,11 +37,11 @@ import androidx.compose.ui.window.Dialog
 import com.example.notify.ReadyItem
 
 private val NOTIF_TYPES = listOf(
-    "build" to "🏗️ اكتمال البناء",
-    "boat" to "⛵ وصول المراكب",
-    "prod" to "💎 جاهزية السوق والورشة والمعصرة",
-    "wheel" to "🎡 عجلة الحظ",
-    "wish" to "🌠 أمنية النافورة اليومية"
+    "build" to L.t("🏗️ اكتمال البناء"),
+    "boat" to L.t("⛵ وصول المراكب"),
+    "prod" to L.t("💎 جاهزية السوق والورشة والمعصرة"),
+    "wheel" to L.t("🎡 عجلة الحظ"),
+    "wish" to L.t("🌠 أمنية النافورة اليومية")
 )
 
 /** جرس الإشعارات: ما هو جاهز الآن (يعمل حتى لو إشعارات الموبايل مقفولة) + مفاتيح تشغيل كل نوع. */
@@ -64,21 +66,21 @@ fun NotificationsDialog(
                 Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("🔔 الإشعارات", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Text(L.t("🔔 الإشعارات"), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
 
                 if (!systemAllowed()) {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x33E76F51)).padding(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text("إشعارات الموبايل مقفولة لهذه اللعبة، فلن يصلك تنبيه وأنت خارج اللعبة. ما هو جاهز يظهر هنا دائمًا.", color = Color.White, fontSize = 13.sp)
-                        TextButton(onClick = onOpenSystemSettings) { Text("فتح إعدادات الإشعارات", color = Color(0xFFFFD166)) }
+                        Text(L.t("إشعارات الموبايل مقفولة لهذه اللعبة، فلن يصلك تنبيه وأنت خارج اللعبة. ما هو جاهز يظهر هنا دائمًا."), color = Color.White, fontSize = 13.sp)
+                        TextButton(onClick = onOpenSystemSettings) { Text(L.t("فتح إعدادات الإشعارات"), color = Color(0xFFFFD166)) }
                     }
                 }
 
-                Text("جاهز الآن", color = Color(0xFFFFD166), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(L.t("جاهز الآن"), color = Color(0xFFFFD166), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 if (items.isEmpty()) {
-                    Text("لا شيء جاهز حاليًا ✨", color = Color(0xFFB8F2E0), fontSize = 14.sp)
+                    Text(L.t("لا شيء جاهز حاليًا ✨"), color = Color(0xFFB8F2E0), fontSize = 14.sp)
                 } else {
                     for (it in items) {
                         Row(
@@ -94,15 +96,15 @@ fun NotificationsDialog(
                 }
 
                 Spacer(Modifier.height(6.dp))
-                Text("تنبيهات الموبايل", color = Color(0xFFFFD166), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(L.t("تنبيهات الموبايل"), color = Color(0xFFFFD166), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 for ((key, label) in NOTIF_TYPES) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(label, color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
                         Switch(checked = states[key] ?: true, onCheckedChange = { on -> states[key] = on; onToggle(key, on) })
                     }
                 }
-                Text("لا تصلك تنبيهات بين ١١ م و٨ ص.", color = Color(0xFFB8F2E0), fontSize = 12.sp)
-                Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("إغلاق") }
+                Text(L.t("لا تصلك تنبيهات بين ١١ م و٨ ص."), color = Color(0xFFB8F2E0), fontSize = 12.sp)
+                Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text(L.t("إغلاق")) }
             }
         }
     }

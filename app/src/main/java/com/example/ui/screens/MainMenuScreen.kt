@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.i18n.L
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -190,7 +192,7 @@ fun MainMenuScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "$totalStars نجمة",
+                            text = L.f("{0} نجمة", totalStars),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -223,11 +225,11 @@ fun MainMenuScreen(
                         ) {
                             androidx.compose.foundation.Image(
                                 painter = androidx.compose.ui.res.painterResource(com.example.R.drawable.wheel_icon),
-                                contentDescription = "عجلة الحظ",
+                                contentDescription = L.t("عجلة الحظ"),
                                 modifier = Modifier.size(64.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
-                            val t = if (wheelLeft <= 0) "عجلة الحظ!" else {
+                            val t = if (wheelLeft <= 0) L.t("عجلة الحظ!") else {
                                 val sec = wheelLeft / 1000
                                 "%d:%02d:%02d".format(sec / 3600, (sec % 3600) / 60, sec % 60)
                             }
@@ -242,7 +244,7 @@ fun MainMenuScreen(
                         border = androidx.compose.foundation.BorderStroke(2.dp, if (pend > 0) Color(0xFFFFD166) else Color(0x6602C39A))
                     ) {
                         Text(
-                            text = if (pend > 0) "📋 المهام اليومية ($pend)" else "📋 المهام اليومية",
+                            text = if (pend > 0) L.f("📋 المهام اليومية ({0})", pend) else L.t("📋 المهام اليومية"),
                             fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         )
@@ -255,13 +257,13 @@ fun MainMenuScreen(
                             border = androidx.compose.foundation.BorderStroke(2.dp, Color(0x6602C39A))
                         ) {
                             Text(
-                                text = "☁️ احفظ تقدمك بحساب ألعاب Google",
+                                text = L.t("☁️ احفظ تقدمك بحساب ألعاب Google"),
                                 fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                             )
                         }
                         2 -> Text(
-                            text = "☁️ تقدّمك محفوظ على حسابك",
+                            text = L.t("☁️ تقدّمك محفوظ على حسابك"),
                             fontSize = 12.sp, color = Color(0xFFB8F2E0),
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
@@ -293,7 +295,7 @@ fun MainMenuScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "الإعدادات",
+                            contentDescription = L.t("الإعدادات"),
                             tint = Color.White
                         )
                     }
@@ -327,7 +329,7 @@ fun MainMenuScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "مملكة الفواكه",
+                    text = L.t("مملكة الفواكه"),
                     style = TextStyle(
                         fontSize = 38.sp,
                         fontWeight = FontWeight.Black,
@@ -342,7 +344,7 @@ fun MainMenuScreen(
                 )
 
                 Text(
-                    text = "الاستوائية 🌺",
+                    text = L.t("الاستوائية 🌺"),
                     style = TextStyle(
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Black,
@@ -364,7 +366,7 @@ fun MainMenuScreen(
                     modifier = Modifier.padding(horizontal = 12.dp)
                 ) {
                     Text(
-                        text = "مغامرة المطابقة في الجزيرة الساحرة",
+                        text = L.t("مغامرة المطابقة في الجزيرة الساحرة"),
                         fontSize = 14.sp,
                         color = Color(0xFFE0F2E9),
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
@@ -402,7 +404,7 @@ fun MainMenuScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "ابدأ المغامرة 🍍",
+                            text = L.t("ابدأ المغامرة 🍍"),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Black,
                             color = Color.White
@@ -437,7 +439,7 @@ fun MainMenuScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "خريطة الجزر والمستويات 🗺️",
+                            text = L.t("خريطة الجزر والمستويات 🗺️"),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -455,7 +457,7 @@ fun MainMenuScreen(
                     ),
                     modifier = Modifier.fillMaxWidth().height(54.dp).testTag("island_button")
                 ) {
-                    Text("👑 جزيرة القصر", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(L.t("👑 جزيرة القصر"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
 
                 // Fruits strip preview

@@ -1,5 +1,7 @@
 package com.example.cloud
 
+import com.example.i18n.L
+
 import android.app.Activity
 import android.content.Context
 import android.os.Handler
@@ -60,7 +62,7 @@ object CloudSave {
             PlayGames.getGamesSignInClient(a).signIn().addOnCompleteListener { t ->
                 val ok = try { t.isSuccessful && t.result.isAuthenticated } catch (e: Throwable) { false }
                 if (ok) sync(a)
-                else Toast.makeText(a, "تعذّر تسجيل الدخول بألعاب Google", Toast.LENGTH_LONG).show()
+                else Toast.makeText(a, L.t("تعذّر تسجيل الدخول بألعاب Google"), Toast.LENGTH_LONG).show()
             }
         } catch (e: Throwable) { }
     }
@@ -138,7 +140,7 @@ object CloudSave {
         try {
             val m = localMap(a)
             snap.snapshotContents.writeBytes(toBytes(m))
-            client.commitAndClose(snap, SnapshotMetadataChange.Builder().setDescription("تقدّم مملكة الفواكه الاستوائية").build())
+            client.commitAndClose(snap, SnapshotMetadataChange.Builder().setDescription(L.t("تقدّم مملكة الفواكه الاستوائية")).build())
                 .addOnCompleteListener { t -> if (t.isSuccessful) { lastHash = hashOf(m); state = 2 }; busy = false }
         } catch (e: Throwable) { busy = false }
     }
@@ -169,11 +171,11 @@ object CloudSave {
     private fun askRestore(a: Activity, cloud: Map<String, Any?>, cs: Int, ls: Int) {
         if (a.isFinishing) { busy = false; return }
         android.app.AlertDialog.Builder(a)
-            .setTitle("☁️ تقدّم محفوظ على حسابك")
-            .setMessage("وجدنا تقدّمًا أعلى محفوظًا على حساب ألعاب Google (${cs / 10} نجمة تقريبًا مقابل ${ls / 10} على هذا الجهاز).\n\nهل تريد استرجاعه؟ سيُعاد تشغيل اللعبة، وسيُستبدل تقدّم هذا الجهاز.")
+            .setTitle(L.t("☁️ تقدّم محفوظ على حسابك"))
+            .setMessage(L.f("وجدنا تقدّمًا أعلى محفوظًا على حساب ألعاب Google ({0} نجمة تقريبًا مقابل {1} على هذا الجهاز).\n\nهل تريد استرجاعه؟ سيُعاد تشغيل اللعبة، وسيُستبدل تقدّم هذا الجهاز.", cs / 10, ls / 10))
             .setCancelable(false)
-            .setPositiveButton("استرجاع") { _, _ -> applyAndRestart(a, cloud) }
-            .setNegativeButton("إبقاء تقدّم هذا الجهاز") { _, _ -> busy = false; ready = true; push(a, force = true) }
+            .setPositiveButton(L.t("استرجاع")) { _, _ -> applyAndRestart(a, cloud) }
+            .setNegativeButton(L.t("إبقاء تقدّم هذا الجهاز")) { _, _ -> busy = false; ready = true; push(a, force = true) }
             .show()
     }
 

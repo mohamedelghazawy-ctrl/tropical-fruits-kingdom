@@ -1,5 +1,7 @@
 package com.example.daily
 
+import com.example.i18n.L
+
 import android.content.SharedPreferences
 import com.example.model.FruitType
 import java.util.TimeZone
@@ -47,14 +49,14 @@ class DailyMissions(private val prefs: SharedPreferences) {
     }
 
     private fun textOf(t: MType, param: Int, n: Int): String = when (t) {
-        MType.WIN_LEVELS -> "اربح $n مستويات"
-        MType.COLLECT_FRUIT -> "اجمع $n × ${FruitType.entries[param.coerceIn(0, FruitType.entries.size - 1)].arabicName}"
-        MType.USE_SPECIAL -> "فعّل $n فاكهة خاصة"
-        MType.EARN_STARS -> "اكسب $n نجوم"
-        MType.WIN_RESCUE -> "أنقذ الملكة مرة واحدة"
-        MType.SPIN_WHEEL -> "ادر عجلة الحظ"
-        MType.USE_BOOSTER -> "استخدم $n أدوات مساعدة"
-        MType.SCORE -> "اجمع $n نقطة"
+        MType.WIN_LEVELS -> L.f("اربح {0} مستويات", n)
+        MType.COLLECT_FRUIT -> L.f("اجمع {0} × {1}", n, FruitType.entries[param.coerceIn(0, FruitType.entries.size - 1)].arabicName)
+        MType.USE_SPECIAL -> L.f("فعّل {0} فاكهة خاصة", n)
+        MType.EARN_STARS -> L.f("اكسب {0} نجوم", n)
+        MType.WIN_RESCUE -> L.t("أنقذ الملكة مرة واحدة")
+        MType.SPIN_WHEEL -> L.t("ادر عجلة الحظ")
+        MType.USE_BOOSTER -> L.f("استخدم {0} أدوات مساعدة", n)
+        MType.SCORE -> L.f("اجمع {0} نقطة", n)
     }
 
     fun views(rescueUnlocked: Boolean): List<MissionView> {

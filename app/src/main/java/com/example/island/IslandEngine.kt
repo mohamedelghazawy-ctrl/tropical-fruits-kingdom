@@ -1,5 +1,7 @@
 package com.example.island
 
+import com.example.i18n.L
+
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -33,20 +35,20 @@ object Sites {
     const val FOUNTAIN = 6; const val LIGHTHOUSE = 7; const val LIBRARY = 8; const val STABLE = 9; const val MILL = 10
     const val PORT = 11; const val HALL = 12
 
-    val PALACE_SITE = Site(PALACE, "قصر الملكة", base = 200, max = MAX_PALACE, perk = "كل مستويين: +١ حركة · بنّاء ثابت كل ١٠ مستويات")
+    val PALACE_SITE = Site(PALACE, L.t("قصر الملكة"), base = 200, max = MAX_PALACE, perk = L.t("كل مستويين: +١ حركة · بنّاء ثابت كل ١٠ مستويات"))
     val ALL: List<Site> = listOf(
-        Site(GARDEN, "حديقة القصر", 60, gate = 10, needsWorker = true, perk = "جواهر النجوم +٢٪ لكل مستوى"),
-        Site(BAKERY, "المخبز", 80, needsWorker = true, perk = "يُطعم السكان: الجوع يُبطئ البناء والمراكب"),
-        Site(MARKET, "السوق", 150, gate = 20, needsWorker = true, perk = "جواهر تتجمّع كل دقيقة"),
-        Site(SCHOOL, "المدرسة", 200, needsWorker = true, perk = "يقلّل وقت البناء ١٪ لكل مستوى"),
-        Site(WORKSHOP, "الورشة", 100, needsWorker = true, perk = "تصنع مطارق"),
-        Site(FOUNTAIN, "ساحة النافورة", 90, perk = "عجلة أمنيات يومية"),
-        Site(LIGHTHOUSE, "المنارة", 380, soon = true, perk = "قريبًا"),
-        Site(LIBRARY, "المكتبة", 140, max = 10, need = 3, perk = "بيت السكان: +٣ سكان كل مستويين"),
-        Site(STABLE, "الإسطبل", 140, needsWorker = true, need = 3, perk = "إحياء مجاني يوميًا (من المستوى ١٠)"),
-        Site(MILL, "المعصرة", 180, needsWorker = true, need = 5, perk = "تعصر أعاصير"),
-        Site(PORT, "المرفأ", 260, gate = 30, max = 20, needsWorker = true, perk = "مراكب للتبادل وبيع الحقيبة"),
-        Site(HALL, "قاعة الاحتفالات", 220, needsWorker = true, need = 5, perk = "جواهر إضافية عند إنقاذ الملكة")
+        Site(GARDEN, L.t("حديقة القصر"), 60, gate = 10, needsWorker = true, perk = L.t("جواهر النجوم +٢٪ لكل مستوى")),
+        Site(BAKERY, L.t("المخبز"), 80, needsWorker = true, perk = L.t("يُطعم السكان: الجوع يُبطئ البناء والمراكب")),
+        Site(MARKET, L.t("السوق"), 150, gate = 20, needsWorker = true, perk = L.t("جواهر تتجمّع كل دقيقة")),
+        Site(SCHOOL, L.t("المدرسة"), 200, needsWorker = true, perk = L.t("يقلّل وقت البناء ١٪ لكل مستوى")),
+        Site(WORKSHOP, L.t("الورشة"), 100, needsWorker = true, perk = L.t("تصنع مطارق")),
+        Site(FOUNTAIN, L.t("ساحة النافورة"), 90, perk = L.t("عجلة أمنيات يومية")),
+        Site(LIGHTHOUSE, L.t("المنارة"), 380, soon = true, perk = L.t("قريبًا")),
+        Site(LIBRARY, L.t("المكتبة"), 140, max = 10, need = 3, perk = L.t("بيت السكان: +٣ سكان كل مستويين")),
+        Site(STABLE, L.t("الإسطبل"), 140, needsWorker = true, need = 3, perk = L.t("إحياء مجاني يوميًا (من المستوى ١٠)")),
+        Site(MILL, L.t("المعصرة"), 180, needsWorker = true, need = 5, perk = L.t("تعصر أعاصير")),
+        Site(PORT, L.t("المرفأ"), 260, gate = 30, max = 20, needsWorker = true, perk = L.t("مراكب للتبادل وبيع الحقيبة")),
+        Site(HALL, L.t("قاعة الاحتفالات"), 220, needsWorker = true, need = 5, perk = L.t("جواهر إضافية عند إنقاذ الملكة"))
     )
     fun of(id: Int): Site = if (id == PALACE) PALACE_SITE else ALL.first { it.id == id }
     /** المباني التي تدخل في شروط ترقية القصر (بلا المنارة). */
@@ -112,16 +114,16 @@ class IslandEngine(val s: IslandState = IslandState(), val rng: Random = Random.
     fun canUp(id: Int, now: Long): Up {
         val x = Sites.of(id); val n = lvOf(id) + 1; val cost = costOf(id, n); val ms = durMs(id, n)
         fun no(w: String, maxed: Boolean = false, g: Boolean = false) = Up(false, w, n, cost, ms, maxed, g)
-        if (x.soon) return no("قريبًا")
-        if (n > x.max) return no("بلغ أقصى مستوى", maxed = true)
-        if (inQ(id) != null) return no("قيد البناء")
-        if (x.need > 0 && builtCount() < x.need && n == 1) return no("يُفتح بعد ترميم ${x.need} مبانٍ")
+        if (x.soon) return no(L.t("قريبًا"))
+        if (n > x.max) return no(L.t("بلغ أقصى مستوى"), maxed = true)
+        if (inQ(id) != null) return no(L.t("قيد البناء"))
+        if (x.need > 0 && builtCount() < x.need && n == 1) return no(L.f("يُفتح بعد ترميم {0} مبانٍ", x.need))
         if (id == PALACE) {
             val bad = palReq().filter { lvOf(it) < s.pal }
-            if (bad.isNotEmpty()) return no("ارفع أولًا إلى المستوى ${s.pal}: " + bad.joinToString(" و") { Sites.of(it).name })
-        } else if (n > s.pal) return no("ارفع القصر أولًا إلى المستوى $n")
-        if (s.q.size >= builders(now)) return no("كل البنّائين مشغولون")
-        if (cost > s.gems) return no("ينقصك ${cost - s.gems} جوهرة", g = true)
+            if (bad.isNotEmpty()) return no(L.f("ارفع أولًا إلى المستوى {0}: ", s.pal) + bad.joinToString(L.t(" و")) { Sites.of(it).name })
+        } else if (n > s.pal) return no(L.f("ارفع القصر أولًا إلى المستوى {0}", n))
+        if (s.q.size >= builders(now)) return no(L.t("كل البنّائين مشغولون"))
+        if (cost > s.gems) return no(L.f("ينقصك {0} جوهرة", cost - s.gems), g = true)
         return Up(true, "", n, cost, ms)
     }
     fun startBuild(id: Int, now: Long): Boolean {
@@ -203,18 +205,18 @@ class IslandEngine(val s: IslandState = IslandState(), val rng: Random = Random.
         for (b in s.q.filter { it.end <= now }) {
             if (b.id == PALACE) s.pal = b.n else {
                 if (produces(b.id)) settle(b.id, now); s.lv[b.id] = b.n
-                if (b.n == 1 && Sites.of(b.id).needsWorker) s.news.add("👷 ${Sites.of(b.id).name} يحتاج إلى عامل — عيّنه من السكان")
+                if (b.n == 1 && Sites.of(b.id).needsWorker) s.news.add(L.f("👷 {0} يحتاج إلى عامل — عيّنه من السكان", Sites.of(b.id).name))
                 if (produces(b.id)) s.prod[b.id]!!.t = now
             }
-            s.news.add("🏗️ اكتمل: ${Sites.of(b.id).name} — المستوى ${b.n}"); ch = true
+            s.news.add(L.f("🏗️ اكتمل: {0} — المستوى {1}", Sites.of(b.id).name, b.n)); ch = true
         }
         if (ch) s.q.removeAll { it.end <= now }
         while (s.boats.size < boatCount()) s.boats.add(null)
         for (i in s.boats.indices) {
             val bt = s.boats[i] ?: continue
             if (bt.end <= now) {
-                if (bt.sell) { s.gems += bt.n * bt.give.sell; s.news.add("⛵ بيعت ${bt.n} مقابل ${bt.n * bt.give.sell} جوهرة") }
-                else { val g = bt.get!!; s.inv[g] = s.inv.getValue(g) + bt.n; s.news.add("⛵ وصلت ${bt.n} قطع") }
+                if (bt.sell) { s.gems += bt.n * bt.give.sell; s.news.add(L.f("⛵ بيعت {0} مقابل {1} جوهرة", bt.n, bt.n * bt.give.sell)) }
+                else { val g = bt.get!!; s.inv[g] = s.inv.getValue(g) + bt.n; s.news.add(L.f("⛵ وصلت {0} قطع", bt.n)) }
                 s.boats[i] = null; ch = true
             }
         }

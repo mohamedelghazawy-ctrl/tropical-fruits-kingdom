@@ -1,5 +1,7 @@
 package com.example.notify
 
+import com.example.i18n.L
+
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -68,7 +70,7 @@ object ReadyNotifier {
     fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "الجاهزية", NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, L.t("الجاهزية"), NotificationManager.IMPORTANCE_DEFAULT))
         }
     }
 
@@ -106,7 +108,7 @@ class ReadyReceiver : BroadcastReceiver() {
         val open = PendingIntent.getActivity(context, id, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(context, ReadyNotifier.CHANNEL)
             .setSmallIcon(android.R.drawable.star_on)
-            .setContentTitle("مملكة الفواكه الاستوائية")
+            .setContentTitle(L.t("مملكة الفواكه الاستوائية"))
             .setContentText(text)
             .setContentIntent(open)
             .setAutoCancel(true)

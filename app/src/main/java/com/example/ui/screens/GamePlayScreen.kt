@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.i18n.L
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -273,7 +275,7 @@ fun GamePlayScreen(
                 if (bp > 0f && bp < 1f) {
                     val a = minOf(bp / 0.15f, (1f - bp) / 0.3f).coerceIn(0f, 1f)
                     Text(
-                        text = "المستوى ${gameState.levelConfig.levelNumber}",
+                        text = L.f("المستوى {0}", gameState.levelConfig.levelNumber),
                         color = Color(0xFFFFD166),
                         fontSize = 38.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -312,7 +314,7 @@ fun GamePlayScreen(
 
         if (showHintAd) {
             com.example.ads.AdGateDialog(
-                title = "شاهد الإعلان لإظهار تلميحات هذا المستوى",
+                title = L.t("شاهد الإعلان لإظهار تلميحات هذا المستوى"),
                 onReward = { showHintAd = false; onUnlockHints() },
                 onCancel = { showHintAd = false }
             )
@@ -344,7 +346,7 @@ fun GamePlayScreen(
                 )
                 if (showAd) {
                     com.example.ads.AdGateDialog(
-                        title = "شاهد الإعلان للحصول على حركات إضافية",
+                        title = L.t("شاهد الإعلان للحصول على حركات إضافية"),
                         onReward = { showAd = false; onReviveWithAd() },
                         onCancel = { showAd = false }
                     )

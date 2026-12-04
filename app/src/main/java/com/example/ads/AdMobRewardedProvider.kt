@@ -1,5 +1,7 @@
 package com.example.ads
 
+import com.example.i18n.L
+
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -93,14 +95,14 @@ object AdMobRewardedProvider : RewardedAdProvider {
                     Text("📺 $title", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(14.dp))
                     if (failed) {
-                        Text("الإعلان غير متاح الآن، حاول بعد قليل", color = Color(0xFFFFD166), fontSize = 16.sp, textAlign = TextAlign.Center)
+                        Text(L.t("الإعلان غير متاح الآن، حاول بعد قليل"), color = Color(0xFFFFD166), fontSize = 16.sp, textAlign = TextAlign.Center)
                     } else {
                         CircularProgressIndicator(color = Color(0xFFFFD166))
                         Spacer(Modifier.height(8.dp))
-                        Text("جاري تحميل الإعلان…", color = Color.White, fontSize = 14.sp)
+                        Text(L.t("جاري تحميل الإعلان…"), color = Color.White, fontSize = 14.sp)
                     }
                     Spacer(Modifier.height(16.dp))
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text("إغلاق", color = Color.White) }
+                    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text(L.t("إغلاق"), color = Color.White) }
                 }
             }
         }

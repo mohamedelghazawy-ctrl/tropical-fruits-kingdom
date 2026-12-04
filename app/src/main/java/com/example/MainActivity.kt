@@ -1,5 +1,7 @@
 package com.example
 
+import com.example.i18n.L
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -90,6 +92,10 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             TropicalCrushTheme {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides
+                        (if (L.isAr) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr)
+                ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     // نافذة تقرير الانهيار للتشخيص فقط (نسخ debug)، لا تظهر للاعبين في نسخة المتجر
                     val isDebuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -98,15 +104,16 @@ class MainActivity : ComponentActivity() {
                     crashState.value?.let { msg ->
                         androidx.compose.material3.AlertDialog(
                             onDismissRequest = { crashPrefs.edit().remove("trace").apply(); crashState.value = null },
-                            title = { androidx.compose.material3.Text("تقرير آخر انهيار (صوّر الشاشة وأرسلها)") },
+                            title = { androidx.compose.material3.Text(L.t("تقرير آخر انهيار (صوّر الشاشة وأرسلها)")) },
                             text = {
                                 androidx.compose.foundation.layout.Box(Modifier.heightIn(max = 420.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                                     androidx.compose.material3.Text(msg, fontSize = 10.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
                                 }
                             },
-                            confirmButton = { androidx.compose.material3.TextButton(onClick = { crashPrefs.edit().remove("trace").apply(); crashState.value = null }) { androidx.compose.material3.Text("إغلاق") } }
+                            confirmButton = { androidx.compose.material3.TextButton(onClick = { crashPrefs.edit().remove("trace").apply(); crashState.value = null }) { androidx.compose.material3.Text(L.t("إغلاق")) } }
                         )
                     }
+                }
                 }
             }
         }
@@ -244,9 +251,9 @@ fun TropicalCrushApp(viewModel: TropicalGameViewModel) {
     gateMsg?.let { msg ->
         AlertDialog(
             onDismissRequest = { viewModel.dismissGate() },
-            title = { Text("🚧 الطريق مغلق") }, text = { Text(msg) },
-            confirmButton = { TextButton(onClick = { viewModel.dismissGate(); viewModel.navigateTo(ScreenState.ISLAND) }) { Text("اذهب إلى الجزيرة") } },
-            dismissButton = { TextButton(onClick = { viewModel.dismissGate() }) { Text("لاحقًا") } }
+            title = { Text(L.t("🚧 الطريق مغلق")) }, text = { Text(msg) },
+            confirmButton = { TextButton(onClick = { viewModel.dismissGate(); viewModel.navigateTo(ScreenState.ISLAND) }) { Text(L.t("اذهب إلى الجزيرة")) } },
+            dismissButton = { TextButton(onClick = { viewModel.dismissGate() }) { Text(L.t("لاحقًا")) } }
         )
     }
 }

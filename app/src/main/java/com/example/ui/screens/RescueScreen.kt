@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.i18n.L
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -194,7 +196,7 @@ fun RescueScreen(
 
     if (showHintAd) {
         AdGateDialog(
-            title = "شاهد الإعلان لإظهار تلميحات هذا المستوى",
+            title = L.t("شاهد الإعلان لإظهار تلميحات هذا المستوى"),
             onReward = { showHintAd = false; vm.unlockHints() },
             onCancel = { showHintAd = false }
         )
@@ -204,33 +206,33 @@ fun RescueScreen(
         val won = vm.status == RescueStatus.WON
         Box(Modifier.fillMaxSize().background(Color(0xAA000000)), contentAlignment = Alignment.Center) {
             Column(Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFF1E3A36)).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (won) "نجت الملكة! 👑" else if (vm.movesLeft <= 0) "انتهت الحركات 😢" else "أمسك بها الثعبان 🐍", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(if (won) L.t("نجت الملكة! 👑") else if (vm.movesLeft <= 0) L.t("انتهت الحركات 😢") else L.t("أمسك بها الثعبان 🐍"), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 if (won) {
                     Text("★".repeat(vm.stars) + "☆".repeat(3 - vm.stars), color = Color(0xFFFFD166), fontSize = 32.sp)
                     val rw = vm.reward
                     if (rw != null) {
                         val n = if (vm.rewardDoubled) 2 else 1
-                        Text("🎁 ${rw.icon} ${rw.titleAr} × $n${if (vm.rewardDoubled) " (مضاعفة!)" else ""}", color = Color(0xFFFFD166), fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
+                        Text("🎁 ${rw.icon} ${rw.titleAr} × $n${if (vm.rewardDoubled) L.t(" (مضاعفة!)") else ""}", color = Color(0xFFFFD166), fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
                         if (!vm.rewardDoubled) {
                             Spacer(Modifier.height(10.dp))
-                            com.example.ui.components.AdGlowButton("ضاعف الجائزة بمشاهدة إعلان", { adPurpose = 1; showAd = true })
+                            com.example.ui.components.AdGlowButton(L.t("ضاعف الجائزة بمشاهدة إعلان"), { adPurpose = 1; showAd = true })
                         }
                     }
                 } else if (!vm.revived) {
                     Spacer(Modifier.height(10.dp))
-                    com.example.ui.components.AdGlowButton("شاهد إعلاناً: يتراجع الثعبان خطوتين وأكمل", { adPurpose = 0; showAd = true })
+                    com.example.ui.components.AdGlowButton(L.t("شاهد إعلاناً: يتراجع الثعبان خطوتين وأكمل"), { adPurpose = 0; showAd = true })
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (won || vm.revived) Button(onClick = { vm.restart() }) { Text("إعادة") }
-                    if (won) Button(onClick = onExit) { Text("متابعة إلى الجزيرة التالية ◀") }
-                    else Button(onClick = onQuitToMenu) { Text("استسلام والخروج للقائمة الرئيسية") }
+                    if (won || vm.revived) Button(onClick = { vm.restart() }) { Text(L.t("إعادة")) }
+                    if (won) Button(onClick = onExit) { Text(L.t("متابعة إلى الجزيرة التالية ◀")) }
+                    else Button(onClick = onQuitToMenu) { Text(L.t("استسلام والخروج للقائمة الرئيسية")) }
                 }
             }
         }
         if (showAd) {
             AdGateDialog(
-                title = if (adPurpose == 1) "شاهد الإعلان لمضاعفة الجائزة" else "شاهد الإعلان لإبعاد الثعبان",
+                title = if (adPurpose == 1) L.t("شاهد الإعلان لمضاعفة الجائزة") else L.t("شاهد الإعلان لإبعاد الثعبان"),
                 onReward = {
                     showAd = false
                     if (adPurpose == 1) { vm.reward?.let { onGrantReward(it, 1) }; vm.markRewardDoubled() } else vm.reviveAfterAd()

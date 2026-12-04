@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.i18n.L
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -95,7 +97,7 @@ fun GameTopBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "المستوى ${levelConfig.levelNumber}",
+                        text = L.f("المستوى {0}", levelConfig.levelNumber),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFFFB703)
@@ -127,7 +129,7 @@ fun GameTopBar(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "حركة",
+                        text = L.t("حركة"),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White.copy(alpha = 0.9f)
@@ -146,7 +148,7 @@ fun GameTopBar(
             ) {
                 Icon(
                     imageVector = Icons.Default.Pause,
-                    contentDescription = "إيقاف مؤقت",
+                    contentDescription = L.t("إيقاف مؤقت"),
                     tint = Color.White
                 )
             }
@@ -168,7 +170,7 @@ fun GameTopBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "النقاط: $score",
+                        text = L.f("النقاط: {0}", score),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFF1FAEE)

@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.i18n.L
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -62,7 +64,7 @@ fun LuckyWheelDialog(
 
     if (showAd) {
         AdGateDialog(
-            title = "شاهد الإعلان لمضاعفة الجائزة",
+            title = L.t("شاهد الإعلان لمضاعفة الجائزة"),
             onReward = { showAd = false; doubled = true; prize?.let(onDouble) },
             onCancel = { showAd = false }
         )
@@ -82,7 +84,7 @@ fun LuckyWheelDialog(
                         modifier = Modifier.size(40.dp)
                     )
                     Spacer(Modifier.padding(horizontal = 6.dp))
-                    Text("عجلة الحظ", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFD166))
+                    Text(L.t("عجلة الحظ"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFD166))
                 }
                 Text("▼", fontSize = 22.sp, color = Color(0xFFE76F51))
                 Canvas(modifier = Modifier.size(260.dp)) {
@@ -132,13 +134,13 @@ fun LuckyWheelDialog(
                 val pz = prize
                 if (pz != null) {
                     val mult = if (doubled) 2 else 1
-                    val txt = if (pz.gems > 0) "💎 ${pz.gems * mult} جوهرة" else "${pz.icon} ${pz.booster?.titleAr} × ${pz.amount * mult}"
-                    Text("ربحت: $txt", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    val txt = if (pz.gems > 0) L.f("💎 {0} جوهرة", pz.gems * mult) else "${pz.icon} ${pz.booster?.titleAr} × ${pz.amount * mult}"
+                    Text(L.f("ربحت: {0}", txt), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     if (!spinning && !doubled) {
-                        AdGlowButton("ضاعف الجائزة (إعلان)", { showAd = true })
+                        AdGlowButton(L.t("ضاعف الجائزة (إعلان)"), { showAd = true })
                     }
                 } else if (spun && !spinning) {
-                    Text("العجلة غير جاهزة بعد", color = Color.White)
+                    Text(L.t("العجلة غير جاهزة بعد"), color = Color.White)
                 } else {
                     Spacer(Modifier.height(6.dp))
                 }
@@ -155,10 +157,10 @@ fun LuckyWheelDialog(
                                 spinning = false
                             }
                         }
-                    }) { Text("🎡 ادور العجلة", fontSize = 16.sp) }
-                    TextButton(enabled = !spinning, onClick = onClose) { Text("إغلاق", color = Color.White) }
+                    }) { Text(L.t("🎡 ادور العجلة"), fontSize = 16.sp) }
+                    TextButton(enabled = !spinning, onClick = onClose) { Text(L.t("إغلاق"), color = Color.White) }
                 } else {
-                    TextButton(enabled = !spinning, onClick = onClose) { Text("إغلاق", color = Color.White) }
+                    TextButton(enabled = !spinning, onClick = onClose) { Text(L.t("إغلاق"), color = Color.White) }
                 }
             }
         }

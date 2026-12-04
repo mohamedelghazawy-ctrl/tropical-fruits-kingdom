@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Tropical Fruits Kingdom</string>
+    <string name="title_arabic">Tropical Fruit Crush</string>
+    <string name="subtitle_adventure">An adventure on an enchanted island</string>
+    <string name="play">Play</string>
+    <string name="select_level">Select level</string>
+    <string name="level">Level</string>
+    <string name="score">Score</string>
+    <string name="target">Goal</string>
+    <string name="moves">Moves left</string>
+    <string name="moves_left">moves</string>
+    <string name="combo">Great combo!</string>
+    <string name="level_complete">Well done! Tropical win!</string>
+    <string name="level_failed">Out of moves!</string>
+    <string name="restart">Try again</string>
+    <string name="next_level">Next level</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="quit">Main menu</string>
+    <string name="sound">Sound effects</string>
+    <string name="vibration">Vibration</string>
+
+    <string name="fruit_pineapple">Golden Pineapple</string>
+    <string name="fruit_dragonfruit">Dragonfruit</string>
+    <string name="fruit_watermelon">Fresh Watermelon</string>
+    <string name="fruit_mango">Tropical Mango</string>
+    <string name="fruit_coconut">Coconut</string>
+    <string name="fruit_kiwi">Bright Kiwi</string>
+    <string name="fruit_starfruit">Starfruit</string>
+
+    <string name="booster_coconut_bomb">Coconut Bomb</string>
+    <string name="booster_tropical_blender">Fruit Tornado</string>
+    <string name="booster_sun_ray">Sunbeam</string>
+    <string name="booster_color_splash">Color Splash</string>
+</resources>

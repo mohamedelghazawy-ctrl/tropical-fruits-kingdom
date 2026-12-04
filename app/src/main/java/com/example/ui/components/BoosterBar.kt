@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.i18n.L
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,8 +54,8 @@ fun BoosterBar(
         AlertDialog(
             onDismissRequest = { info = null },
             title = { Text("${b.icon} ${b.titleAr}", fontWeight = FontWeight.Bold) },
-            text = { Text(b.descriptionAr + "\n\nاضغط على الأداة ثم على الخلية المطلوبة لاستخدامها.") },
-            confirmButton = { TextButton(onClick = { info = null }) { Text("حسنًا") } }
+            text = { Text(b.descriptionAr + L.t("\n\nاضغط على الأداة ثم على الخلية المطلوبة لاستخدامها.")) },
+            confirmButton = { TextButton(onClick = { info = null }) { Text(L.t("حسنًا")) } }
         )
     }
     Column(
@@ -74,7 +76,7 @@ fun BoosterBar(
                 modifier = Modifier.padding(bottom = 6.dp)
             ) {
                 Text(
-                    text = "انقر على أي خلية لاستخدام ${activeBooster?.titleAr}",
+                    text = L.f("انقر على أي خلية لاستخدام {0}", activeBooster?.titleAr),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF092318),
@@ -156,7 +158,7 @@ private fun BoosterItem(
                 .clickable(onClick = onInfo),
             contentAlignment = Alignment.Center
         ) {
-            Text("؟", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(L.t("؟"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
 
         // Count Badge

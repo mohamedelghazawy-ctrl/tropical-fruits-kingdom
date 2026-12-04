@@ -1,5 +1,7 @@
 package com.example.rescue
 
+import com.example.i18n.L
+
 import kotlin.random.Random
 
 /** نوع الخلية في لوحة الإنقاذ. */
@@ -38,24 +40,24 @@ data class RescueLevel(
 ) {
     companion object {
         val ALL = listOf(
-            RescueLevel(1, "إنقاذ ملكة الفواكه", moves = 30, snakeEvery = 4),
-            RescueLevel(2, "إنقاذ ملكة الفواكه ٢ — البذور الثقيلة", moves = 32, snakeEvery = 3, heavy = listOf(6 to 3, 5 to 3)),
-            RescueLevel(3, "إنقاذ ٣ — الجبل العالي", moves = 34, snakeEvery = 3, fruitTop = listOf(8, 6, 5, 3, 2)),
-            RescueLevel(4, "إنقاذ ٤ — ثلاثة حجارة", moves = 34, snakeEvery = 3, heavy = listOf(6 to 3, 5 to 3, 5 to 4)),
-            RescueLevel(5, "إنقاذ ٥ — عاصفة الثعبان", moves = 32, snakeEvery = 2, fruitKinds = 6, fruitTop = listOf(8, 6, 5, 3, 2), heavy = listOf(7 to 3, 6 to 3, 5 to 4)),
-            RescueLevel(6, "إنقاذ ٦ — الغابة المظلمة", moves = 32, snakeEvery = 3, fruitKinds = 5, fruitTop = listOf(8, 6, 5, 3, 2), heavy = listOf(7 to 3, 6 to 3)),
-            RescueLevel(7, "إنقاذ ٧ — جسر الصخور", moves = 32, snakeEvery = 3, fruitKinds = 6, fruitTop = listOf(8, 6, 5, 3, 2), heavy = listOf(7 to 3, 6 to 3, 5 to 3)),
-            RescueLevel(8, "إنقاذ ٨ — وادي الأفاعي", moves = 32, snakeEvery = 2, fruitKinds = 5, fruitTop = listOf(8, 7, 5, 4, 3), heavy = listOf(7 to 3, 6 to 3, 5 to 3)),
-            RescueLevel(9, "إنقاذ ٩ — كهف الحجارة", moves = 32, snakeEvery = 2, fruitKinds = 6, fruitTop = listOf(8, 7, 5, 4, 3), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4)),
-            RescueLevel(10, "إنقاذ ١٠ — الشلال الغاضب", moves = 30, snakeEvery = 2, fruitKinds = 6, fruitTop = listOf(8, 7, 6, 5, 4), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4)),
-            RescueLevel(11, "إنقاذ ١١ — جبل البركان", moves = 30, snakeEvery = 2, fruitKinds = 6, fruitTop = listOf(9, 8, 7, 6, 5), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4)),
-            RescueLevel(12, "إنقاذ ١٢ — ليلة بلا قمر", moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 7, 6, 5), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5)),
-            RescueLevel(13, "إنقاذ ١٣ — فخ الثعبان", moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 7, 6), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5)),
-            RescueLevel(14, "إنقاذ ١٤ — العاصفة الاستوائية", moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 7, 6), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5, 7 to 5)),
-            RescueLevel(15, "إنقاذ ١٥ — قلب الجزيرة", moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 8, 7), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5, 7 to 5, 8 to 3)),
-            RescueLevel(16, "إنقاذ ١٦ — حصن الحجارة", moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 8, 7), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5, 7 to 5, 8 to 3, 8 to 4)),
-            RescueLevel(17, "إنقاذ ١٧ — غضب الثعبان الأكبر", moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 8, 8), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5, 7 to 5, 8 to 3, 8 to 4, 4 to 4)),
-            RescueLevel(18, "إنقاذ ١٨ — المعركة الأخيرة", moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 8, 8), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5, 7 to 5, 8 to 3, 8 to 4, 4 to 4, 4 to 5, 8 to 5))
+            RescueLevel(1, L.t("إنقاذ ملكة الفواكه"), moves = 30, snakeEvery = 4),
+            RescueLevel(2, L.t("إنقاذ ملكة الفواكه ٢ — البذور الثقيلة"), moves = 32, snakeEvery = 3, heavy = listOf(6 to 3, 5 to 3)),
+            RescueLevel(3, L.t("إنقاذ ٣ — الجبل العالي"), moves = 34, snakeEvery = 3, fruitTop = listOf(8, 6, 5, 3, 2)),
+            RescueLevel(4, L.t("إنقاذ ٤ — ثلاثة حجارة"), moves = 34, snakeEvery = 3, heavy = listOf(6 to 3, 5 to 3, 5 to 4)),
+            RescueLevel(5, L.t("إنقاذ ٥ — عاصفة الثعبان"), moves = 32, snakeEvery = 2, fruitKinds = 6, fruitTop = listOf(8, 6, 5, 3, 2), heavy = listOf(7 to 3, 6 to 3, 5 to 4)),
+            RescueLevel(6, L.t("إنقاذ ٦ — الغابة المظلمة"), moves = 32, snakeEvery = 3, fruitKinds = 5, fruitTop = listOf(8, 6, 5, 3, 2), heavy = listOf(7 to 3, 6 to 3)),
+            RescueLevel(7, L.t("إنقاذ ٧ — جسر الصخور"), moves = 32, snakeEvery = 3, fruitKinds = 6, fruitTop = listOf(8, 6, 5, 3, 2), heavy = listOf(7 to 3, 6 to 3, 5 to 3)),
+            RescueLevel(8, L.t("إنقاذ ٨ — وادي الأفاعي"), moves = 32, snakeEvery = 2, fruitKinds = 5, fruitTop = listOf(8, 7, 5, 4, 3), heavy = listOf(7 to 3, 6 to 3, 5 to 3)),
+            RescueLevel(9, L.t("إنقاذ ٩ — كهف الحجارة"), moves = 32, snakeEvery = 2, fruitKinds = 6, fruitTop = listOf(8, 7, 5, 4, 3), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4)),
+            RescueLevel(10, L.t("إنقاذ ١٠ — الشلال الغاضب"), moves = 30, snakeEvery = 2, fruitKinds = 6, fruitTop = listOf(8, 7, 6, 5, 4), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4)),
+            RescueLevel(11, L.t("إنقاذ ١١ — جبل البركان"), moves = 30, snakeEvery = 2, fruitKinds = 6, fruitTop = listOf(9, 8, 7, 6, 5), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4)),
+            RescueLevel(12, L.t("إنقاذ ١٢ — ليلة بلا قمر"), moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 7, 6, 5), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5)),
+            RescueLevel(13, L.t("إنقاذ ١٣ — فخ الثعبان"), moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 7, 6), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5)),
+            RescueLevel(14, L.t("إنقاذ ١٤ — العاصفة الاستوائية"), moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 7, 6), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5, 7 to 5)),
+            RescueLevel(15, L.t("إنقاذ ١٥ — قلب الجزيرة"), moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 8, 7), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5, 7 to 5, 8 to 3)),
+            RescueLevel(16, L.t("إنقاذ ١٦ — حصن الحجارة"), moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 8, 7), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5, 7 to 5, 8 to 3, 8 to 4)),
+            RescueLevel(17, L.t("إنقاذ ١٧ — غضب الثعبان الأكبر"), moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 8, 8), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5, 7 to 5, 8 to 3, 8 to 4, 4 to 4)),
+            RescueLevel(18, L.t("إنقاذ ١٨ — المعركة الأخيرة"), moves = 30, snakeEvery = 2, fruitKinds = 7, fruitTop = listOf(9, 8, 8, 8, 8), heavy = listOf(7 to 3, 6 to 3, 5 to 3, 5 to 4, 6 to 4, 7 to 4, 6 to 5, 5 to 5, 7 to 5, 8 to 3, 8 to 4, 4 to 4, 4 to 5, 8 to 5))
         )
 
         fun get(id: Int): RescueLevel = ALL.first { it.id == id }
@@ -109,7 +111,7 @@ object RescueEngine {
                 return s
             }
         }
-        error("تعذّر توليد لوحة صالحة")
+        error(L.t("تعذّر توليد لوحة صالحة"))
     }
 
     private fun fillFruits(s: RescueState) {

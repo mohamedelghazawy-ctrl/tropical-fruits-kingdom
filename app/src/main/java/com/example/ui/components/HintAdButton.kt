@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.i18n.L
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -68,6 +70,6 @@ fun HintAdButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             Text("💡", fontSize = 15.sp, modifier = Modifier.padding(bottom = 2.dp))
         }
         Spacer(Modifier.width(8.dp))
-        Text("أظهر تلميحات هذا المستوى", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(L.t("أظهر تلميحات هذا المستوى"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }

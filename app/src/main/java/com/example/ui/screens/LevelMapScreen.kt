@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.i18n.L
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -245,14 +247,14 @@ fun LevelMapScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "قريباً…",
+                                text = L.t("قريباً…"),
                                 fontSize = 34.sp,
                                 fontWeight = FontWeight.Black,
                                 color = Color(0xFF0B6A87)
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "مزيد من الجزر خلف الغيوم، وقد تزول قريباً ☁️",
+                                text = L.t("مزيد من الجزر خلف الغيوم، وقد تزول قريباً ☁️"),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF0B6A87),
@@ -277,13 +279,13 @@ fun LevelMapScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 MapNavButton(modifier = Modifier.testTag("map_nav_top"), onClick = { jumpTo(slots.lastIndex) }) {
-                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "آخر جزيرة", tint = Color.White, modifier = Modifier.size(28.dp))
+                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = L.t("آخر جزيرة"), tint = Color.White, modifier = Modifier.size(28.dp))
                 }
                 MapNavButton(modifier = Modifier.testTag("map_nav_current"), onClick = { jumpTo(currentIndex) }) {
                     Text("📍", fontSize = 20.sp)
                 }
                 MapNavButton(modifier = Modifier.testTag("map_nav_bottom"), onClick = { jumpTo(0) }) {
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "أول جزيرة", tint = Color.White, modifier = Modifier.size(28.dp))
+                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = L.t("أول جزيرة"), tint = Color.White, modifier = Modifier.size(28.dp))
                 }
             }
         }
@@ -309,13 +311,13 @@ fun LevelMapScreen(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "الرجوع",
+                    contentDescription = L.t("الرجوع"),
                     tint = Color.White
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
             Text(
-                text = "خريطة الجزر 🌴",
+                text = L.t("خريطة الجزر 🌴"),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Black,
                 color = Color(0xFFFFB703),
@@ -404,7 +406,7 @@ private fun RescueNode(
                 contentAlignment = Alignment.Center
             ) { Text("👑", fontSize = 14.sp) }
             if (!unlocked) {
-                Icon(Icons.Default.Lock, contentDescription = "مقفلة", tint = Color.White, modifier = Modifier.align(Alignment.Center).size(34.dp).background(Color(0x99053247), CircleShape).padding(6.dp))
+                Icon(Icons.Default.Lock, contentDescription = L.t("مقفلة"), tint = Color.White, modifier = Modifier.align(Alignment.Center).size(34.dp).background(Color(0x99053247), CircleShape).padding(6.dp))
             }
         }
         Row(
@@ -416,7 +418,7 @@ private fun RescueNode(
             }
         }
         Text(
-            "إنقاذ ملكة الفواكه", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFEAFFF7), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            L.t("إنقاذ ملكة الفواكه"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFEAFFF7), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 2.dp).background(Color(0xA0053247), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 2.dp)
         )
     }
@@ -498,7 +500,7 @@ private fun IslandNode(
             if (!unlocked) {
                 Icon(
                     imageVector = Icons.Default.Lock,
-                    contentDescription = "مقفلة",
+                    contentDescription = L.t("مقفلة"),
                     tint = Color.White,
                     modifier = Modifier
                         .align(Alignment.Center)

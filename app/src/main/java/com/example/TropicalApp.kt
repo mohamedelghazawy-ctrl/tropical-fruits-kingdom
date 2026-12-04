@@ -7,6 +7,7 @@ import android.content.Context
 class TropicalApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        com.example.i18n.L.init(this)
         com.example.analytics.Track.init(this)
         try { com.google.android.gms.games.PlayGamesSdk.initialize(this) } catch (e: Throwable) { }
     }

@@ -1,5 +1,7 @@
 package com.example.model
 
+import com.example.i18n.L
+
 data class LevelConfig(
     val levelNumber: Int,
     val titleAr: String,
@@ -7,7 +9,7 @@ data class LevelConfig(
     val targetScore: Int,
     val maxMoves: Int,
     val targetFruits: Map<FruitType, Int> = emptyMap(),
-    val difficultyLabel: String = "عادي 🌴",
+    val difficultyLabel: String = L.t("عادي 🌴"),
     val completionCount: Int = 0,
     val starThresholds: Triple<Int, Int, Int> = Triple(
         targetScore,
@@ -40,18 +42,18 @@ data class LevelConfig(
 
         // Pre-defined island names and lore
         private val ISLAND_NAMES = listOf(
-            "Pineapple Cabin" to "كوخ الأناناس الذهبي",
-            "Mango Falls" to "شلال المانجو العذب",
-            "Dragonfruit Pagoda" to "معبد الدراجون الوردي",
-            "Strawberry Windmill" to "طاحونة الفراولة الحمراء",
-            "Coconut Lookout" to "برج جوز الهند الهادئ",
-            "Mango Orchard" to "بستان المانجو الذهبي",
-            "Emerald Kiwi Valley" to "وادي الكيوي الزمردي",
-            "Watermelon Oasis" to "واحة البطيخ المنعشة",
-            "Royal Pineapple Peak" to "قمة الأناناس الملكية",
-            "Legendary Paradise" to "جنة الفواكه الأسطورية",
-            "Pink Blossom Garden" to "حديقة الزهور الوردية",
-            "Coconut Lagoon" to "بحيرة جوز الهند الصافية"
+            "Pineapple Cabin" to L.t("كوخ الأناناس الذهبي"),
+            "Mango Falls" to L.t("شلال المانجو العذب"),
+            "Dragonfruit Pagoda" to L.t("معبد الدراجون الوردي"),
+            "Strawberry Windmill" to L.t("طاحونة الفراولة الحمراء"),
+            "Coconut Lookout" to L.t("برج جوز الهند الهادئ"),
+            "Mango Orchard" to L.t("بستان المانجو الذهبي"),
+            "Emerald Kiwi Valley" to L.t("وادي الكيوي الزمردي"),
+            "Watermelon Oasis" to L.t("واحة البطيخ المنعشة"),
+            "Royal Pineapple Peak" to L.t("قمة الأناناس الملكية"),
+            "Legendary Paradise" to L.t("جنة الفواكه الأسطورية"),
+            "Pink Blossom Garden" to L.t("حديقة الزهور الوردية"),
+            "Coconut Lagoon" to L.t("بحيرة جوز الهند الصافية")
         )
 
         /**
@@ -70,8 +72,8 @@ data class LevelConfig(
             val isBoss = levelNumber % 5 == 0
             // جزيرة الزعيم لها شكل ثابت على الخريطة، فاسمها مستقل عن اسم دورة الجزر.
             val titleAr = when {
-                isBoss -> "حصن الزعيم ${levelNumber / 5}"
-                tier > 1 -> "$baseArTitle - الجزء $tier"
+                isBoss -> L.f("حصن الزعيم {0}", levelNumber / 5)
+                tier > 1 -> L.f("{0} - الجزء {1}", baseArTitle, tier)
                 else -> baseArTitle
             }
             val islandName = when {
@@ -93,11 +95,11 @@ data class LevelConfig(
 
             // Difficulty tag
             val difficultyLabel = when {
-                levelNumber % 5 == 0 -> "زعيم الجزيرة 👑"
-                levelNumber >= 8 -> "تحدي ناري 🔥"
-                levelNumber >= 5 -> "صعب ⚡"
-                levelNumber >= 3 -> "متوسط 🍍"
-                else -> "سهل 🌴"
+                levelNumber % 5 == 0 -> L.t("زعيم الجزيرة 👑")
+                levelNumber >= 8 -> L.t("تحدي ناري 🔥")
+                levelNumber >= 5 -> L.t("صعب ⚡")
+                levelNumber >= 3 -> L.t("متوسط 🍍")
+                else -> L.t("سهل 🌴")
             }
 
             return LevelConfig(

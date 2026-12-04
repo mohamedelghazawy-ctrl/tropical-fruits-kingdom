@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.i18n.L
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -82,7 +84,7 @@ fun VictoryDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "🎉 أحسنت صنعاً! 🎉",
+                    text = L.t("🎉 أحسنت صنعاً! 🎉"),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Black,
                     color = Color(0xFFFFB703),
@@ -90,7 +92,7 @@ fun VictoryDialog(
                 )
 
                 Text(
-                    text = "أكملت ${levelConfig.titleAr}",
+                    text = L.f("أكملت {0}", levelConfig.titleAr),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color(0xFFE0F2E9),
@@ -123,7 +125,7 @@ fun VictoryDialog(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "مجموع النقاط",
+                            text = L.t("مجموع النقاط"),
                             fontSize = 13.sp,
                             color = Color(0xFF98D8C8)
                         )
@@ -149,7 +151,7 @@ fun VictoryDialog(
                         .padding(bottom = 16.dp)
                 ) {
                     Text(
-                        text = "⚡ ترقية الصعوبة: تزداد متطلبات الفواكه والأهداف بعد كل إنجاز!",
+                        text = L.t("⚡ ترقية الصعوبة: تزداد متطلبات الفواكه والأهداف بعد كل إنجاز!"),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFFFFD166),
@@ -172,7 +174,7 @@ fun VictoryDialog(
                             .testTag("next_level_button")
                     ) {
                         Text(
-                            text = "المستوى التالي ➡️",
+                            text = L.t("المستوى التالي ➡️"),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -190,14 +192,14 @@ fun VictoryDialog(
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f).height(46.dp)
                     ) {
-                        Text("إعادة", fontSize = 14.sp, color = Color.White)
+                        Text(L.t("إعادة"), fontSize = 14.sp, color = Color.White)
                     }
                     OutlinedButton(
                         onClick = onMainMenu,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f).height(46.dp)
                     ) {
-                        Text("القائمة", fontSize = 14.sp, color = Color.White)
+                        Text(L.t("القائمة"), fontSize = 14.sp, color = Color.White)
                     }
                 }
             }
@@ -272,7 +274,7 @@ fun DefeatDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "نفدت الحركات! 🥥",
+                    text = L.t("نفدت الحركات! 🥥"),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Black,
                     color = Color(0xFFFF5400),
@@ -280,7 +282,7 @@ fun DefeatDialog(
                 )
 
                 Text(
-                    text = "لم تحقق هدف المستوى هذه المرة، حاول مجدداً!",
+                    text = L.t("لم تحقق هدف المستوى هذه المرة، حاول مجدداً!"),
                     fontSize = 14.sp,
                     color = Color(0xFFE0F2E9),
                     textAlign = TextAlign.Center,
@@ -299,11 +301,11 @@ fun DefeatDialog(
                         horizontalArrangement = Arrangement.SpaceAround
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("نقاطك", fontSize = 12.sp, color = Color(0xFF98D8C8))
+                            Text(L.t("نقاطك"), fontSize = 12.sp, color = Color(0xFF98D8C8))
                             Text("$score", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("الهدف", fontSize = 12.sp, color = Color(0xFF98D8C8))
+                            Text(L.t("الهدف"), fontSize = 12.sp, color = Color(0xFF98D8C8))
                             Text("$targetScore", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFB703))
                         }
                     }
@@ -317,10 +319,10 @@ fun DefeatDialog(
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth().height(50.dp).testTag("watch_ad_button")
                         ) {
-                            Text("🐴 إحياء مجاني من الإسطبل: ٥ حركات إضافية", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3A2400))
+                            Text(L.t("🐴 إحياء مجاني من الإسطبل: ٥ حركات إضافية"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3A2400))
                         }
                     } else {
-                        AdGlowButton("شاهد إعلاناً: ٥ حركات إضافية وأكمل", onWatchAd, Modifier.fillMaxWidth().testTag("watch_ad_button"))
+                        AdGlowButton(L.t("شاهد إعلاناً: ٥ حركات إضافية وأكمل"), onWatchAd, Modifier.fillMaxWidth().testTag("watch_ad_button"))
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                 }
@@ -334,7 +336,7 @@ fun DefeatDialog(
                         .testTag("retry_button")
                 ) {
                     Text(
-                        text = "إعادة المحاولة 🔄",
+                        text = L.t("إعادة المحاولة 🔄"),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -348,7 +350,7 @@ fun DefeatDialog(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth().height(46.dp)
                 ) {
-                    Text(if (canWatchAd) "استسلام والخروج للقائمة الرئيسية" else "العودة للقائمة الرئيسية", fontSize = 14.sp, color = Color.White)
+                    Text(if (canWatchAd) L.t("استسلام والخروج للقائمة الرئيسية") else L.t("العودة للقائمة الرئيسية"), fontSize = 14.sp, color = Color.White)
                 }
             }
         }
@@ -388,14 +390,26 @@ fun PauseDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "إيقاف مؤقت 🌴",
+                    text = L.t("إيقاف مؤقت 🌴"),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFFFB703),
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // اختيار اللغة (يعيد تشغيل اللعبة)
+                val langCtx = androidx.compose.ui.platform.LocalContext.current
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🌐", fontSize = 20.sp)
+                    for ((code, label) in listOf("ar" to "العربية", "en" to "English")) {
+                        if (L.lang == code) Button(onClick = {}, modifier = Modifier.weight(1f)) { Text(label) }
+                        else OutlinedButton(onClick = { L.switchTo(langCtx, code) }, modifier = Modifier.weight(1f)) { Text(label, color = Color.White) }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // Settings Rows
                 Row(
@@ -410,7 +424,7 @@ fun PauseDialog(
                             tint = Color(0xFF00A896)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("الأصوات", fontSize = 15.sp, color = Color.White)
+                        Text(L.t("الأصوات"), fontSize = 15.sp, color = Color.White)
                     }
                     Switch(
                         checked = soundEnabled,
@@ -433,7 +447,7 @@ fun PauseDialog(
                             tint = Color(0xFF00A896)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("الاهتزاز", fontSize = 15.sp, color = Color.White)
+                        Text(L.t("الاهتزاز"), fontSize = 15.sp, color = Color.White)
                     }
                     Switch(
                         checked = hapticsEnabled,
@@ -450,7 +464,7 @@ fun PauseDialog(
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
-                    Text("متابعة اللعب ▶️", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(L.t("متابعة اللعب ▶️"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -460,7 +474,7 @@ fun PauseDialog(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth().height(46.dp)
                 ) {
-                    Text("إعادة المستوى 🔄", fontSize = 14.sp, color = Color.White)
+                    Text(L.t("إعادة المستوى 🔄"), fontSize = 14.sp, color = Color.White)
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -470,7 +484,7 @@ fun PauseDialog(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth().height(46.dp)
                 ) {
-                    Text("القائمة الرئيسية 🏠", fontSize = 14.sp, color = Color.White)
+                    Text(L.t("القائمة الرئيسية 🏠"), fontSize = 14.sp, color = Color.White)
                 }
 
                 if (onExit != null) {
@@ -480,7 +494,7 @@ fun PauseDialog(
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth().height(46.dp)
                     ) {
-                        Text("خروج من اللعبة 🚪", fontSize = 14.sp, color = Color(0xFFFF8A80))
+                        Text(L.t("خروج من اللعبة 🚪"), fontSize = 14.sp, color = Color(0xFFFF8A80))
                     }
                 }
             }
