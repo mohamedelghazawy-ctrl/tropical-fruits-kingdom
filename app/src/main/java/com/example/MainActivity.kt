@@ -66,9 +66,13 @@ class MainActivity : ComponentActivity() {
 
     // ───── تحديث إجباري من Google Play (In-App Updates, نوع IMMEDIATE) ─────
     private val updateManager by lazy { com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(this) }
-    private val updateLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult()) { res ->
+    private val updateRequestCode = 7001
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
         // رفض اللاعب التحديث الإجباري: نغلق اللعبة. أما فشل التحديث لسبب تقني فلا نحجبه.
-        if (res.resultCode == RESULT_CANCELED) finishAffinity()
+        if (requestCode == updateRequestCode && resultCode == RESULT_CANCELED) finishAffinity()
     }
 
     private fun checkForUpdate() {
@@ -80,8 +84,9 @@ class MainActivity : ComponentActivity() {
                 if (should && info.isUpdateTypeAllowed(com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE)) {
                     try {
                         updateManager.startUpdateFlowForResult(
-                            info, updateLauncher,
-                            com.google.android.play.core.appupdate.AppUpdateOptions.newBuilder(com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE).build()
+                            info, this,
+                            com.google.android.play.core.appupdate.AppUpdateOptions.newBuilder(com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE).build(),
+                            updateRequestCode
                         )
                     } catch (e: Throwable) { }
                 }
