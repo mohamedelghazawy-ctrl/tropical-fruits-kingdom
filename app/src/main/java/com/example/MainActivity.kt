@@ -64,6 +64,36 @@ class MainActivity : ComponentActivity() {
         com.example.cloud.CloudSave.push(this)
     }
 
+    // ───── تحديث إجباري من Google Play (In-App Updates, نوع IMMEDIATE) ─────
+    private val updateManager by lazy { com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(this) }
+    private val updateLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult()) { res ->
+        // رفض اللاعب التحديث الإجباري: نغلق اللعبة. أما فشل التحديث لسبب تقني فلا نحجبه.
+        if (res.resultCode == RESULT_CANCELED) finishAffinity()
+    }
+
+    private fun checkForUpdate() {
+        try {
+            updateManager.appUpdateInfo.addOnSuccessListener { info ->
+                val avail = info.updateAvailability()
+                val should = avail == com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE ||
+                    avail == com.google.android.play.core.install.model.UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
+                if (should && info.isUpdateTypeAllowed(com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE)) {
+                    try {
+                        updateManager.startUpdateFlowForResult(
+                            info, updateLauncher,
+                            com.google.android.play.core.appupdate.AppUpdateOptions.newBuilder(com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE).build()
+                        )
+                    } catch (e: Throwable) { }
+                }
+            }
+        } catch (e: Throwable) { }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        checkForUpdate()   // يعيد فتح شاشة التحديث لو أُغلقت قبل اكتماله
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
