@@ -76,7 +76,7 @@ internal val EN_STRINGS: Map<String, String> = mapOf(
     "الإسطبل" to "Stable",
     "إحياء مجاني يوميًا (من المستوى ١٠)" to "Free daily revive (from level 10)",
     "المعصرة" to "Mill",
-    "تعصر أعاصير" to "Presses tornadoes",
+    "تحضّر أعاصير" to "Prepares tornadoes",
     "المرفأ" to "Harbor",
     "مراكب للتبادل وبيع الحقيبة" to "Boats to trade and sell your bag items",
     "قاعة الاحتفالات" to "Celebration Hall",

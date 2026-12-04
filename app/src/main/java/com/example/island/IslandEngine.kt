@@ -46,7 +46,7 @@ object Sites {
         Site(LIGHTHOUSE, L.t("المنارة"), 380, soon = true, perk = L.t("قريبًا")),
         Site(LIBRARY, L.t("المكتبة"), 140, max = 10, need = 3, perk = L.t("بيت السكان: +٣ سكان كل مستويين")),
         Site(STABLE, L.t("الإسطبل"), 140, needsWorker = true, need = 3, perk = L.t("إحياء مجاني يوميًا (من المستوى ١٠)")),
-        Site(MILL, L.t("المعصرة"), 180, needsWorker = true, need = 5, perk = L.t("تعصر أعاصير")),
+        Site(MILL, L.t("المعصرة"), 180, needsWorker = true, need = 5, perk = L.t("تحضّر أعاصير")),
         Site(PORT, L.t("المرفأ"), 260, gate = 30, max = 20, needsWorker = true, perk = L.t("مراكب للتبادل وبيع الحقيبة")),
         Site(HALL, L.t("قاعة الاحتفالات"), 220, needsWorker = true, need = 5, perk = L.t("جواهر إضافية عند إنقاذ الملكة"))
     )
