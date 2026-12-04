@@ -149,7 +149,13 @@ fun TropicalCrushApp(viewModel: TropicalGameViewModel) {
         }
 
         ScreenState.MAIN_MENU -> {
+            val appCtx = androidx.compose.ui.platform.LocalContext.current
             MainMenuScreen(
+                readyItems = { viewModel.readyItems() },
+                notifEnabled = { k -> com.example.notify.ReadyNotifier.enabled(appCtx, k) },
+                onNotifToggle = { k, on -> com.example.notify.ReadyNotifier.setEnabled(appCtx, k, on); viewModel.refreshNotifications() },
+                notifSystemAllowed = { com.example.notify.ReadyNotifier.systemAllowed(appCtx) },
+                onOpenNotifSettings = { com.example.notify.ReadyNotifier.openSystemSettings(appCtx) },
                 soundEnabled = gameState.soundEnabled,
                 hapticsEnabled = gameState.hapticsEnabled,
                 totalStars = totalStars,

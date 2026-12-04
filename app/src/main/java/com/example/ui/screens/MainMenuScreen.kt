@@ -91,8 +91,14 @@ fun MainMenuScreen(
     onClaimChest: () -> Unit = {},
     onSoundToggle: (Boolean) -> Unit,
     onHapticsToggle: (Boolean) -> Unit,
+    readyItems: () -> List<com.example.notify.ReadyItem> = { emptyList() },
+    notifEnabled: (String) -> Boolean = { true },
+    onNotifToggle: (String, Boolean) -> Unit = { _, _ -> },
+    notifSystemAllowed: () -> Boolean = { true },
+    onOpenNotifSettings: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    var showBell by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showWheel by remember { mutableStateOf(false) }
     var showDaily by remember { mutableStateOf(false) }
@@ -101,6 +107,15 @@ fun MainMenuScreen(
         while (true) { kotlinx.coroutines.delay(1000); nowMs = System.currentTimeMillis() }
     }
     val wheelLeft = wheelReadyAt - nowMs
+    val ready = remember(nowMs / 3000, dailyVersion) { readyItems() }
+    if (showBell) {
+        com.example.ui.components.NotificationsDialog(
+            items = ready, enabled = notifEnabled, onToggle = onNotifToggle,
+            systemAllowed = notifSystemAllowed, onOpenSystemSettings = onOpenNotifSettings,
+            onItem = { t -> when (t) { 1 -> showWheel = true; 2 -> showDaily = true; else -> onIslandClick() } },
+            onClose = { showBell = false }
+        )
+    }
     if (showDaily) {
         com.example.ui.components.DailyMissionsDialog(
             views = dailyViews, streak = dailyStreak, chestReady = chestReady, chestClaimed = chestClaimed,
@@ -253,20 +268,35 @@ fun MainMenuScreen(
                     }
                 }
 
-                // Settings icon button
-                IconButton(
-                    onClick = { showSettings = true },
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(Color(0xCC0E382A), CircleShape)
-                        .border(1.5.dp, Color(0x6602C39A), CircleShape)
-                        .testTag("settings_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = "الإعدادات",
-                        tint = Color.White
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // جرس الإشعارات (نقطة حمراء عند وجود شيء جاهز)
+                    Box {
+                        Box(
+                            Modifier.size(44.dp).background(Color(0xCC0E382A), CircleShape)
+                                .border(1.5.dp, if (ready.isNotEmpty()) Color(0xFFFFD166) else Color(0x6602C39A), CircleShape)
+                                .clip(CircleShape).clickable { showBell = true },
+                            contentAlignment = Alignment.Center
+                        ) { Text("🔔", fontSize = 20.sp) }
+                        if (ready.isNotEmpty()) Box(
+                            Modifier.align(Alignment.TopEnd).size(15.dp).background(Color(0xFFE63946), CircleShape)
+                                .border(1.5.dp, Color.White, CircleShape)
+                        )
+                    }
+                    // Settings icon button
+                    IconButton(
+                        onClick = { showSettings = true },
+                        modifier = Modifier
+                            .size(44.dp)
+                            .background(Color(0xCC0E382A), CircleShape)
+                            .border(1.5.dp, Color(0x6602C39A), CircleShape)
+                            .testTag("settings_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "الإعدادات",
+                            tint = Color.White
+                        )
+                    }
                 }
             }
 

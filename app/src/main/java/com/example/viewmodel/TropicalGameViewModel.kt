@@ -19,6 +19,7 @@ import com.example.model.fxImpactMs
 import com.example.model.LuckyWheel
 import com.example.model.WheelPrize
 import com.example.notify.ReadyNotifier
+import com.example.notify.ReadyItem
 import com.example.rescue.RescueLevel
 import com.example.model.FruitType
 import com.example.model.GameState
@@ -124,7 +125,77 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
                 if (bo > 0) ReadyNotifier.schedule(app, ReadyNotifier.ID_BOAT, bo, "⛵ وصل المركب! اجمع بضاعتك")
                 else ReadyNotifier.cancel(app, ReadyNotifier.ID_BOAT)
             }
+            // السوق والورشة والمعصرة: إشعار عندما يبلغ المخزون ٨٠٪ من السعة (وليس قبل حدّ الجمع الأدنى)
+            val now = System.currentTimeMillis()
+            for ((id, nid) in listOf(
+                com.example.island.Sites.MARKET to ReadyNotifier.ID_MARKET,
+                com.example.island.Sites.WORKSHOP to ReadyNotifier.ID_WORKSHOP,
+                com.example.island.Sites.MILL to ReadyNotifier.ID_MILL
+            )) {
+                val cap = island.prodCap(id)
+                if (cap <= 0.0 || !island.has(id) || !island.worked(id)) { ReadyNotifier.cancel(app, nid); continue }
+                val minCollect = if (id == com.example.island.Sites.MARKET) 10.0 else 1.0
+                val thr = minOf(cap, maxOf(cap * 0.8, minCollect))
+                val v = island.prodVal(id, now)
+                val ratePerMs = cap / com.example.island.IDLE_HOURS / 3_600_000.0
+                if (v >= thr || ratePerMs <= 0.0) { ReadyNotifier.cancel(app, nid); continue }
+                val at = now + ((thr - v) / ratePerMs).toLong()
+                val n = thr.toInt().coerceAtLeast(1)
+                val txt = when (id) {
+                    com.example.island.Sites.MARKET -> "💎 السوق جمع حوالي $n جوهرة — اجمعها قبل ما المخزن يمتلئ!"
+                    com.example.island.Sites.WORKSHOP -> "🔨 الورشة جاهزة: $n مطرقة تنتظرك"
+                    else -> "🌪️ المعصرة جاهزة: $n إعصار ينتظرك"
+                }
+                ReadyNotifier.schedule(app, nid, at, txt)
+            }
+            // أمنية النافورة: إن استُخدمت اليوم، نذكّره صباح الغد
+            if (island.lvOf(com.example.island.Sites.FOUNTAIN) >= 1) {
+                val tz = java.util.TimeZone.getDefault().rawOffset.toLong()
+                val day = island.dayOf(now, tz)
+                if (island.s.wishDay == day) ReadyNotifier.schedule(app, ReadyNotifier.ID_WISH, (day + 1) * 86_400_000L - tz + 1_000L, "🌠 أمنية اليوم في النافورة متاحة!")
+                else ReadyNotifier.cancel(app, ReadyNotifier.ID_WISH)
+            } else ReadyNotifier.cancel(app, ReadyNotifier.ID_WISH)
         } catch (e: Exception) { }
+    }
+
+    /** إعادة جدولة كل الإشعارات (بعد تغيير مفاتيح التشغيل). */
+    fun refreshNotifications() {
+        lastBuildAt = -1L; lastBoatAt = -1L
+        syncReadyNotifications()
+        val w = wheelReadyAt()
+        val app = getApplication<Application>()
+        if (w > System.currentTimeMillis()) ReadyNotifier.schedule(app, ReadyNotifier.ID_WHEEL, w, "🎡 عجلة الحظ جاهزة للدوران!")
+        else ReadyNotifier.cancel(app, ReadyNotifier.ID_WHEEL)
+    }
+
+    private fun ar(n: Int): String = n.toString().map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("")
+
+    /** ما هو جاهز الآن (للجرس في القائمة الرئيسية، يعمل حتى لو إشعارات الموبايل مقفولة). */
+    fun readyItems(): List<ReadyItem> {
+        val now = System.currentTimeMillis()
+        val out = mutableListOf<ReadyItem>()
+        if (now >= wheelReadyAt()) out += ReadyItem("🎡 عجلة الحظ جاهزة للدوران", 1)
+        val dp = dailyPending()
+        if (dp > 0) out += ReadyItem("📋 المهام اليومية: ${ar(dp)} مكافأة جاهزة", 2)
+        for (id in island.readyList(now)) {
+            val v = kotlin.math.floor(island.prodVal(id, now)).toInt()
+            out += ReadyItem(
+                when (id) {
+                    com.example.island.Sites.MARKET -> "💎 السوق: ${ar(v)} جوهرة جاهزة للجمع"
+                    com.example.island.Sites.WORKSHOP -> "🔨 الورشة: ${ar(v)} جاهزة للجمع"
+                    else -> "🌪️ المعصرة: ${ar(v)} جاهزة للجمع"
+                }, 0
+            )
+        }
+        if (island.has(com.example.island.Sites.PORT) && island.worked(com.example.island.Sites.PORT)) {
+            val free = (0 until island.boatCount()).count { island.s.boats.getOrNull(it) == null }
+            if (free > 0) out += ReadyItem("⛵ ${ar(free)} مركب جاهز للإبحار", 0)
+        }
+        if (island.lvOf(com.example.island.Sites.FOUNTAIN) >= 1) {
+            val day = island.dayOf(now, java.util.TimeZone.getDefault().rawOffset.toLong())
+            if (island.s.wishDay != day) out += ReadyItem("🌠 أمنية اليوم في النافورة متاحة", 0)
+        }
+        return out
     }
 
     // ───── عجلة الحظ ─────
@@ -157,6 +228,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
     init {
         val w = wheelReadyAt()
         if (w > System.currentTimeMillis()) ReadyNotifier.schedule(getApplication<Application>(), ReadyNotifier.ID_WHEEL, w, "🎡 عجلة الحظ جاهزة للدوران!")
+        syncReadyNotifications()
         viewModelScope.launch {
             while (true) {
                 delay(1000)
