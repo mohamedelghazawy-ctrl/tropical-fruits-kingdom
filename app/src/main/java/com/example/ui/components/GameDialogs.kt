@@ -310,13 +310,17 @@ fun DefeatDialog(
                 }
 
                 if (canWatchAd) {
-                    Button(
-                        onClick = onWatchAd,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFB703)),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth().height(50.dp).testTag("watch_ad_button")
-                    ) {
-                        Text(if (freeRevive) "🐴 إحياء مجاني من الإسطبل: ٥ حركات إضافية" else "📺 شاهد إعلاناً: ٥ حركات إضافية وأكمل", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3A2400))
+                    if (freeRevive) {
+                        Button(
+                            onClick = onWatchAd,
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFB703)),
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth().height(50.dp).testTag("watch_ad_button")
+                        ) {
+                            Text("🐴 إحياء مجاني من الإسطبل: ٥ حركات إضافية", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3A2400))
+                        }
+                    } else {
+                        AdGlowButton("شاهد إعلاناً: ٥ حركات إضافية وأكمل", onWatchAd, Modifier.fillMaxWidth().testTag("watch_ad_button"))
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                 }

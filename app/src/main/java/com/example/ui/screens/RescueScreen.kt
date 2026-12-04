@@ -213,12 +213,12 @@ fun RescueScreen(
                         Text("🎁 ${rw.icon} ${rw.titleAr} × $n${if (vm.rewardDoubled) " (مضاعفة!)" else ""}", color = Color(0xFFFFD166), fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
                         if (!vm.rewardDoubled) {
                             Spacer(Modifier.height(10.dp))
-                            Button(onClick = { adPurpose = 1; showAd = true }) { Text("📺 ضاعف الجائزة بمشاهدة إعلان") }
+                            com.example.ui.components.AdGlowButton("ضاعف الجائزة بمشاهدة إعلان", { adPurpose = 1; showAd = true })
                         }
                     }
                 } else if (!vm.revived) {
                     Spacer(Modifier.height(10.dp))
-                    Button(onClick = { adPurpose = 0; showAd = true }) { Text("📺 شاهد إعلاناً: يتراجع الثعبان خطوتين وأكمل") }
+                    com.example.ui.components.AdGlowButton("شاهد إعلاناً: يتراجع الثعبان خطوتين وأكمل", { adPurpose = 0; showAd = true })
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

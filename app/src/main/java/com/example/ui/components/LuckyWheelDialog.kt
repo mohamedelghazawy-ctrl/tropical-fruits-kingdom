@@ -135,7 +135,7 @@ fun LuckyWheelDialog(
                     val txt = if (pz.gems > 0) "💎 ${pz.gems * mult} جوهرة" else "${pz.icon} ${pz.booster?.titleAr} × ${pz.amount * mult}"
                     Text("ربحت: $txt", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     if (!spinning && !doubled) {
-                        Button(onClick = { showAd = true }) { Text("📺 ضاعف الجائزة (إعلان)") }
+                        AdGlowButton("ضاعف الجائزة (إعلان)", { showAd = true })
                     }
                 } else if (spun && !spinning) {
                     Text("العجلة غير جاهزة بعد", color = Color.White)

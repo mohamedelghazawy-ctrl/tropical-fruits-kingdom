@@ -299,7 +299,7 @@ private fun SiteSheet(
             val total = (q.end - q.start).coerceAtLeast(1)
             LinearProgressIndicator(progress = { ((now - q.start).toFloat() / total).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
             Text("🚧 يُبنى… ${fmtMs(q.end - now)}", color = Color.White)
-            Button(onClick = { onAdSpeedUp(id) }) { Text("📺 شاهد إعلانًا: −٣٠ دقيقة") }
+            com.example.ui.components.AdGlowButton("شاهد إعلانًا: −٣٠ دقيقة", { onAdSpeedUp(id) }, Modifier.fillMaxWidth())
         } else {
             val up = engine.canUp(id, now)
             if (!up.maxed && !site.soon) {
@@ -308,7 +308,7 @@ private fun SiteSheet(
                     Text("  💎${fa(up.cost)} · ⏱ ${fmtMs(up.ms)}", fontSize = 12.sp)
                 }
                 if (!up.ok && up.why.isNotEmpty()) Text(up.why, color = Color(0xFFFFD166), fontSize = 13.sp)
-                if (up.why == "كل البنّائين مشغولون") TextButton(onClick = onAdBuilder) { Text("📺 بنّاء إضافي ٢٤ ساعة (إعلان)") }
+                if (up.why == "كل البنّائين مشغولون") com.example.ui.components.AdGlowButton("بنّاء إضافي ٢٤ ساعة", onAdBuilder, Modifier.fillMaxWidth())
             } else if (up.maxed) Text("بلغ أقصى مستوى ✨", color = Color(0xFF7FD184))
         }
 
@@ -339,7 +339,7 @@ private fun SiteSheet(
             Text("المخزون: ${fa(v.toInt())} / ${fa(cap.toInt())}", color = Color.White)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(enabled = v >= 1 && engine.worked(id), onClick = { onChanged { collect(id, false, System.currentTimeMillis()) } }) { Text("اجمع") }
-                OutlinedButton(enabled = v >= 1 && engine.worked(id), onClick = { onAdDouble(id) }) { Text("📺 ×٢") }
+                com.example.ui.components.AdGlowButton("×٢", { onAdDouble(id) }, enabled = v >= 1 && engine.worked(id), big = true)
             }
         }
         if (id == Sites.FOUNTAIN && lv >= 1) {
@@ -396,7 +396,7 @@ private fun PortPanel(engine: IslandEngine, now: Long, onChanged: (IslandEngine.
                 val route = if (b.sell) "${fa(b.n)}×${itemEmoji(b.give)}  ←  💎${fa(b.n * b.give.sell)}" else "${fa(b.n)}×${itemEmoji(b.give)}  ←  ${fa(b.n)}×${itemEmoji(b.get!!)}"
                 Text(route, color = Color(0xFFFFD166), fontSize = 14.sp)
                 LinearProgressIndicator(progress = { (1f - left.toFloat() / total).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
-                Button(onClick = { onAdBoat(i) }, modifier = Modifier.fillMaxWidth()) { Text("📺 شاهد إعلانًا: يصل المركب فورًا") }
+                com.example.ui.components.AdGlowButton("يصل المركب فورًا", { onAdBoat(i) }, Modifier.fillMaxWidth())
             } else {
                 var mode by remember(i) { mutableStateOf(0) }
                 var give by remember(i) { mutableStateOf(Item.HAMMER) }
