@@ -56,6 +56,8 @@ fun RescueScreen(
 ) {
     LaunchedEffect(levelId) { vm.startLevel(levelId) }
     var showAd by remember { mutableStateOf(false) }
+    var showHintAd by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(500); vm.updateHint() } }
     var adPurpose by remember { mutableStateOf(0) } // 0 = إنقاذ بعد الخسارة، 1 = مضاعفة الجائزة
     // منح الجائزة الأساسية مرة واحدة عند الفوز
     LaunchedEffect(vm.status, vm.reward) { if (vm.status == RescueStatus.WON) { vm.reward?.let { onGrantReward(it, 1) }; onRescueWon() } }
@@ -152,6 +154,15 @@ fun RescueScreen(
                         }
                     }
                     drawTrunkAndQueen(vm, cs, queenImgs, frame)
+                    // تلميح: حلقتان نابضتان على الخليتين المقترح تبديلهما
+                    vm.hintPair?.let { (a, b) ->
+                        val pl = 0.5f + 0.5f * kotlin.math.sin(frame / 220f)
+                        for ((hr, hc) in listOf(a, b)) {
+                            val ctr = Offset((hc + 0.5f) * cs, (hr + 0.5f) * cs)
+                            drawCircle(Color(0xFFFFE066).copy(alpha = 0.18f + 0.18f * pl), radius = cs * 0.55f, center = ctr)
+                            drawCircle(Color(0xFFFFD166).copy(alpha = 0.55f + 0.4f * pl), radius = cs * 0.5f, center = ctr, style = androidx.compose.ui.graphics.drawscope.Stroke(width = cs * 0.08f))
+                        }
+                    }
                 }
                 // الفواكه: عناصر Compose مع إزاحة تُقرأ داخل graphicsLayer (دون إعادة تركيب كل إطار)
                 val cellPxLocal = with(androidx.compose.ui.platform.LocalDensity.current) { cellDp.toPx() }
@@ -175,7 +186,18 @@ fun RescueScreen(
             }
         }
 
-        // لا أدوات مساعدة في مستويات إنقاذ الملكة (تحدٍّ خاص)
+        if (vm.status == RescueStatus.PLAYING && !vm.hintsUnlocked) {
+            Spacer(Modifier.height(4.dp))
+            com.example.ui.components.HintAdButton(onClick = { showHintAd = true })
+        }
+    }
+
+    if (showHintAd) {
+        AdGateDialog(
+            title = "شاهد الإعلان لإظهار تلميحات هذا المستوى",
+            onReward = { showHintAd = false; vm.unlockHints() },
+            onCancel = { showHintAd = false }
+        )
     }
 
     if (vm.status != RescueStatus.PLAYING) {

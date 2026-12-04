@@ -68,6 +68,20 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
     var pushUntilMs by mutableStateOf(0L); private set
     var selected by mutableStateOf<Pair<Int, Int>?>(null); private set
 
+    // التلميحات: بإعلان لكل محاولة، أو مجانًا بعد خسارتين متتاليتين لنفس المستوى
+    var hintsUnlocked by mutableStateOf(false); private set
+    var hintPair by mutableStateOf<Pair<Pair<Int, Int>, Pair<Int, Int>>?>(null); private set
+    private var lastTouch = System.currentTimeMillis()
+    private val lossStreak = HashMap<Int, Int>()
+    private var lostCounted = false
+    fun unlockHints() { hintsUnlocked = true; lastTouch = System.currentTimeMillis() - 8_000L }
+    private fun touched() { lastTouch = System.currentTimeMillis(); hintPair = null }
+    /** تُستدعى دوريًا من الواجهة: تُظهر تلميحًا بعد ٨ ثوانٍ من الخمول إن كانت التلميحات مفعّلة. */
+    fun updateHint() {
+        if (hintsUnlocked && status == RescueStatus.PLAYING && !busy && !hammerMode && selected == null && hintPair == null &&
+            System.currentTimeMillis() - lastTouch >= 8_000L) hintPair = RescueEngine.findHint(state)
+    }
+
     private var poseJob: Job? = null
     private var idleJob: Job? = null
     private var lastDrainSfx = 0L
@@ -84,6 +98,8 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
         status = RescueStatus.PLAYING; stars = 0; busy = false; hammerMode = false; hammers = 0
         snakeVis = 0f; trunkAngle = 0f; trunkFalling = false; queenDx = 0f; queenDy = 0f; selected = null
         reward = null; rewardDoubled = false; revived = false
+        lostCounted = false; hintPair = null; lastTouch = System.currentTimeMillis()
+        hintsUnlocked = (lossStreak[id] ?: 0) >= 2
         pose = QueenPose.IDLE; animT = 1f; version++
         startIdle()
         if (tracking) com.example.analytics.Track.rescueStart(id)
@@ -109,6 +125,7 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
 
     // ───────── المدخلات ─────────
     fun onTap(r: Int, c: Int) {
+        touched()
         if (busy || status != RescueStatus.PLAYING) return
         if (hammerMode) { useHammer(r, c); return }
         val sel = selected
@@ -119,6 +136,7 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
     fun toggleHammer() { if (!busy && hammers > 0) hammerMode = !hammerMode }
 
     fun onSwipe(r1: Int, c1: Int, r2: Int, c2: Int) {
+        touched()
         if (busy || status != RescueStatus.PLAYING) return
         if (!RescueEngine.isValidSwap(state, r1, c1, r2, c2)) { sfx { sound.playInvalidSwap() }; return }
         sfx { sound.playSwap() }
@@ -178,8 +196,8 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
             Step.Reshuffled -> { version++; delay(200) }
             is Step.Ended -> {
                 stars = step.stars
-                if (step.outcome == Outcome.WON) { sfx { sound.playVictory() }; delay(900); status = RescueStatus.WON; saveStars(step.stars); rollReward(); com.example.analytics.Track.rescueWin(state.level.id, step.stars, state.movesLeft) }
-                else { setPose(QueenPose.SCARED, 60_000); sfx { sound.playDefeat() }; status = RescueStatus.LOST; com.example.analytics.Track.rescueLose(state.level.id, state.movesLeft) }
+                if (step.outcome == Outcome.WON) { sfx { sound.playVictory() }; delay(900); status = RescueStatus.WON; lossStreak.remove(state.level.id); saveStars(step.stars); rollReward(); com.example.analytics.Track.rescueWin(state.level.id, step.stars, state.movesLeft) }
+                else { setPose(QueenPose.SCARED, 60_000); sfx { sound.playDefeat() }; status = RescueStatus.LOST; if (!lostCounted) { lostCounted = true; lossStreak[state.level.id] = (lossStreak[state.level.id] ?: 0) + 1 }; com.example.analytics.Track.rescueLose(state.level.id, state.movesLeft) }
                 idleJob?.cancel()
             }
         }

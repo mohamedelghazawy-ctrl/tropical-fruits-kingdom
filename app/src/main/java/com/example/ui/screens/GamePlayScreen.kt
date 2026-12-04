@@ -48,6 +48,7 @@ import com.example.model.LevelConfig
 import com.example.model.Tile
 import com.example.game.ParticleSystem
 import com.example.ui.components.BoosterBar
+import com.example.ui.components.HintAdButton
 import com.example.ui.components.ComboBanner
 import com.example.ui.components.DefeatDialog
 import com.example.ui.components.GameBoard
@@ -74,9 +75,11 @@ fun GamePlayScreen(
     onReviveWithAd: () -> Unit = {},
     freeReviveAvailable: Boolean = false,
     onReviveWithStable: () -> Unit = {},
+    onUnlockHints: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showAd by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var showHintAd by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     // وضع ملء الشاشة: إخفاء أزرار النظام (تظهر مؤقتًا عند السحب من الحافة، وزر الرجوع يفتح قائمة الإيقاف)
     val view = androidx.compose.ui.platform.LocalView.current
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -292,11 +295,26 @@ fun GamePlayScreen(
                 )
             }
 
+            // زر التلميحات بإعلان (يظهر فقط حين تكون التلميحات مقفولة في هذه المحاولة)
+            if (gameState.status == GameStatus.PLAYING && !gameState.hintsUnlocked) {
+                Box(Modifier.fillMaxWidth().padding(bottom = 4.dp), contentAlignment = Alignment.Center) {
+                    HintAdButton(onClick = { showHintAd = true })
+                }
+            }
+
             // Bottom: Tropical Boosters
             BoosterBar(
                 inventory = gameState.boosterInventory,
                 activeBooster = gameState.activeBooster,
                 onBoosterClick = onBoosterClick
+            )
+        }
+
+        if (showHintAd) {
+            com.example.ads.AdGateDialog(
+                title = "شاهد الإعلان لإظهار تلميحات هذا المستوى",
+                onReward = { showHintAd = false; onUnlockHints() },
+                onCancel = { showHintAd = false }
             )
         }
 

@@ -218,7 +218,8 @@ fun TropicalCrushApp(viewModel: TropicalGameViewModel) {
                 onHapticsToggle = { viewModel.toggleHaptics(it) },
                 onReviveWithAd = { viewModel.reviveWithAd() },
                 freeReviveAvailable = viewModel.freeReviveAvailable(),
-                onReviveWithStable = { viewModel.reviveWithStable() }
+                onReviveWithStable = { viewModel.reviveWithStable() },
+                onUnlockHints = { viewModel.unlockHints() }
             )
         }
 

@@ -82,6 +82,8 @@ data class GameState(
     val levelStars: Map<Int, Int> = emptyMap(),
     val levelCompletions: Map<Int, Int> = emptyMap(),
     val hintedTiles: Set<Pair<Int, Int>> = emptySet(),
+    /** التلميحات مفعّلة في هذه المحاولة (مجانية في المستويات الأولى، وإلا بإعلان أو بعد خسارتين متتاليتين). */
+    val hintsUnlocked: Boolean = true,
     val shakeTimestamp: Long = 0L,
     val shakeIntensity: Float = 1f,
     /** استُخدم إعلان الإنقاذ في هذه المحاولة (مرة واحدة). */

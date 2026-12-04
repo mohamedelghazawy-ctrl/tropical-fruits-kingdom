@@ -192,6 +192,19 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
 
     private var lastInteractionTimestamp: Long = System.currentTimeMillis()
     private var lastWaveAt: Long = 0L
+    // التلميحات: مجانية حتى هذا المستوى، وبعده بإعلان (لكل محاولة) أو مجانًا بعد خسارتين متتاليتين لنفس المستوى
+    private val FREE_HINT_LEVELS = 5
+    private val lossStreak = HashMap<Int, Int>()
+    private var lostCounted = false
+    private fun registerLoss(level: Int) {
+        if (lostCounted) return
+        lostCounted = true
+        lossStreak[level] = (lossStreak[level] ?: 0) + 1
+    }
+    fun unlockHints() {
+        _gameState.update { it.copy(hintsUnlocked = true) }
+        lastInteractionTimestamp = System.currentTimeMillis() - 8_000L   // يظهر التلميح فور التفعيل تقريبًا
+    }
 
     /** أثناء جولة المكافأة تُجمَّد مدخلات اللاعب. */
     private var inBonusRound = false
@@ -217,7 +230,8 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
                         state.status == GameStatus.PLAYING &&
                         !state.isBusyAnimating &&
                         state.selectedTile == null &&
-                        state.activeBooster == null
+                        state.activeBooster == null &&
+                        state.hintsUnlocked
 
                 if (isEligibleForHint) {
                     val idleMillis = System.currentTimeMillis() - lastInteractionTimestamp
@@ -277,6 +291,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         val config = LevelConfig.getLevel(levelNum, completions)
         GameEngine.activeFruits = config.activeFruits
         inBonusRound = false
+        lostCounted = false
         particleSystem.clear()
         val initialBoard = GameEngine.createInitialBoard()
 
@@ -295,6 +310,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
                 scorePopups = emptyList(),
                 isBusyAnimating = false,
                 hintedTiles = emptySet(),
+                hintsUnlocked = levelNum <= FREE_HINT_LEVELS || (lossStreak[levelNum] ?: 0) >= 2,
                 revived = false,
                 boosterEffect = null,
                 levelSession = System.nanoTime()
@@ -562,6 +578,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             declareVictory()
         } else if (state.movesRemaining <= 0) {
             _gameState.update { it.copy(status = GameStatus.LOST) }
+            registerLoss(state.levelConfig.levelNumber)
             com.example.analytics.Track.levelLose(state.levelConfig.levelNumber, state.score, state.levelConfig.targetScore,
                 state.levelConfig.targetFruits.entries.sumOf { (f, n) -> (n - (state.collectedFruits[f] ?: 0)).coerceAtLeast(0) })
             if (state.soundEnabled) soundHelper.playDefeat()
@@ -573,6 +590,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
 
     private fun declareVictory() {
         val state = _gameState.value
+        lossStreak.remove(state.levelConfig.levelNumber)
         val earnedStars = state.currentStars.coerceAtLeast(1)
         rec(com.example.daily.MType.WIN_LEVELS); rec(com.example.daily.MType.EARN_STARS, earnedStars)
         val oldStars = prefs.getInt("stars_level_${state.levelConfig.levelNumber}", 0)
