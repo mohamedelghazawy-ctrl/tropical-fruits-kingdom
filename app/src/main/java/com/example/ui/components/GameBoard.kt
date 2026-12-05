@@ -229,14 +229,23 @@ private fun AnimatedTile(
     }
     val currentY = remember(tile.id) { Animatable(startY) }
 
+    val squash = remember(tile.id) { Animatable(1f) }
     LaunchedEffect(tile.id, tile.row) {
+        val target = tile.row * cellHeightPx
+        val dist = kotlin.math.abs(target - currentY.value)
+        if (dist < 1f) return@LaunchedEffect
+        // تأخير بسيط لكل عمود: سقوط متتابع بدل نزول الكل معًا
+        kotlinx.coroutines.delay((tile.col * 22L).coerceAtMost(130L))
+        val cells = (dist / cellHeightPx).coerceAtLeast(0.5f)
+        // تسارع يشبه الجاذبية: مدة تزيد بجذر المسافة، بدون ارتداد طويل
+        val ms = (110f + 85f * kotlin.math.sqrt(cells)).toInt()
         currentY.animateTo(
-            targetValue = tile.row * cellHeightPx,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioLowBouncy,
-                stiffness = Spring.StiffnessMediumLow
-            )
+            targetValue = target,
+            animationSpec = tween(ms, easing = androidx.compose.animation.core.CubicBezierEasing(0.55f, 0f, 0.95f, 0.55f))
         )
+        // انضغاط خفيف عند الاستقرار ثم عودة
+        squash.snapTo(0.9f)
+        squash.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
     }
 
     // مؤثر واحد للتحجيم: دخول مرتد للجديد، انكماش عند المطابقة (تفادي تعارض Animatable)
@@ -273,8 +282,9 @@ private fun AnimatedTile(
             .graphicsLayer {
                 // قراءة الحالة في مرحلة الرسم: لا إعادة تركيب لكل إطار
                 val sc = (scale.value * selectionScale).coerceAtLeast(0f)
-                scaleX = sc
-                scaleY = sc
+                val q = squash.value
+                scaleX = sc * (2f - q)
+                scaleY = sc * q
             }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },

@@ -114,18 +114,27 @@ fun ScorePopupItem(
                 scaleY = scaleAnim.value
             }
     ) {
+        // حد غامق حول الرقم لتبقى القراءة واضحة فوق أي فاكهة
         Text(
             text = popup.text,
             style = TextStyle(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Black,
-                color = popup.color,
-                shadow = Shadow(
-                    color = Color.Black,
-                    offset = Offset(2f, 2f),
-                    blurRadius = 4f
-                )
-            )
+                color = Color(0xFF1B1B1B),
+                drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(width = 9f, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+            ),
+            maxLines = 1,
+            softWrap = false
+        )
+        Text(
+            text = popup.text,
+            style = TextStyle(
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Black,
+                color = popup.color
+            ),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -150,11 +159,14 @@ fun ComboBanner(
                     shape = RoundedCornerShape(24.dp)
                 )
                 .border(2.dp, Color.White, RoundedCornerShape(24.dp))
-                .padding(horizontal = 24.dp, vertical = 10.dp),
+                .padding(horizontal = 22.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = comboText ?: "",
+                maxLines = 1,
+                softWrap = false,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 style = TextStyle(
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
