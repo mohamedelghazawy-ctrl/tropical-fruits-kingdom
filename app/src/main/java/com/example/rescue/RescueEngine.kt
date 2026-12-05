@@ -362,6 +362,32 @@ object RescueEngine {
             }
             // إن بقيت بلا حركات حتى بعد التصدّع، يُعاد توزيع الفواكه تلقائياً
             if (findHint(s) == null) { reshuffle(s); yield(Step.Reshuffled) }
+            yieldAll(stuckRelief(s))
+        }
+    }
+
+    /**
+     * طريق مسدود: لا حركة ممكنة حتى بعد الخلط (نفدت الفواكه أو قلّت). تذوب الفواكه المتبقية
+     * فتسقط البذور وتُفرَّغ، فيسقط الجذع بدل أن تتعطّل اللعبة.
+     */
+    private fun stuckRelief(s: RescueState): Sequence<Step> = sequence {
+        if (s.escaped || findHint(s) != null) return@sequence
+        val l = s.level
+        val gone = ArrayList<RemovedCell>()
+        for (r in 0 until s.rows) for (c in 0 until s.cols) {
+            val t = s.grid[r][c] ?: continue
+            if (t.kind == Kind.FRUIT) { gone += RemovedCell(t.id, r, c, t.kind, t.fruit); s.grid[r][c] = null }
+        }
+        if (gone.isNotEmpty()) yield(Step.Removed(gone, 0, 1))
+        val cracked = crackAllHeavy(s)
+        if (cracked.isNotEmpty()) yield(Step.Cracked(cracked))
+        yieldAll(settleAll(s))
+        if (!s.escaped && seedsBesideTrunk(s) == 0) {
+            s.escaped = true
+            for (r in l.trunkTop..l.trunkBottom) s.grid[r][l.trunkCol] = null
+            yield(Step.TrunkFell)
+            val used = l.moves - s.movesLeft
+            yield(Step.Ended(Outcome.WON, if (used <= 9) 3 else if (used <= 12) 2 else 1))
         }
     }
 
@@ -406,7 +432,7 @@ object RescueEngine {
         if (cracked.isNotEmpty()) yield(Step.Cracked(cracked))
         yieldAll(settleAll(s))
         yieldAll(resolve(s))
-        if (!s.escaped && seedsBesideTrunk(s) == 0) yieldAll(endTurnFreeOnly(s))
+        if (!s.escaped && seedsBesideTrunk(s) == 0) yieldAll(endTurnFreeOnly(s)) else yieldAll(stuckRelief(s))
     }
 
     private fun endTurnFreeOnly(s: RescueState): Sequence<Step> = sequence {

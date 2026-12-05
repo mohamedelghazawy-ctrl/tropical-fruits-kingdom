@@ -257,7 +257,9 @@ private fun DrawScope.drawSeed(cell: Cell, x: Float, y: Float, cs: Float) {
 
 private fun DrawScope.drawSnake(vm: RescueViewModel, cs: Float, frame: Long, head: ImageBitmap) {
     val l = vm.state.level
-    val bottom = (vm.snakeVis + 1f).coerceAtMost(l.queenRow + 2f) * cs
+    // الرأس يلمس رأس الملكة فقط عند الخسارة (snake = queenRow + 1)، لا قبلها
+    val v = (vm.snakeVis / (l.queenRow + 1f)).coerceIn(0f, 1f)
+    val bottom = (1f + v * (l.queenRow - 1.2f)) * cs
     val x0 = cs * 0.5f
     var y = 0f
     var prev = Offset(x0, 0f)

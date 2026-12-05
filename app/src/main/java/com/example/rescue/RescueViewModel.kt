@@ -84,6 +84,7 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
 
     private var poseJob: Job? = null
     private var idleJob: Job? = null
+    private var playJob: Job? = null
     private var lastDrainSfx = 0L
 
     var soundEnabled = prefs.getBoolean("sound_enabled", true)
@@ -92,7 +93,7 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
     init { startLevel(1); tracking = true }
 
     fun startLevel(id: Int) {
-        poseJob?.cancel(); idleJob?.cancel()
+        poseJob?.cancel(); idleJob?.cancel(); playJob?.cancel()
         state = RescueEngine.newState(RescueLevel.get(id))
         animFrom.clear(); ghosts = emptyList()
         status = RescueStatus.PLAYING; stars = 0; busy = false; hammerMode = false; hammers = 0
@@ -153,7 +154,8 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun play(steps: Sequence<Step>) {
         busy = true; selected = null
-        viewModelScope.launch {
+        playJob?.cancel()
+        playJob = viewModelScope.launch {
             val it = steps.iterator()
             while (it.hasNext()) animate(it.next())
             busy = false
