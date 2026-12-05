@@ -74,6 +74,8 @@ class RescueState(val level: RescueLevel, val rng: Random) {
     var escaped = false
     var score = 0
     var seed0 = 1
+    /** فواكه مخفية فوق اللوحة لكل عمود: تنزل واحدة كلما فرغت الخلية العليا. */
+    val reserve = IntArray(cols)
     private var nextId = 1L
     fun newId() = nextId++
 }
@@ -98,11 +100,18 @@ sealed interface Step {
 object RescueEngine {
     const val QUEEN_W = 2
     const val QUEEN_H = 4
+    /** عدد الصفوف المخفية فوق اللوحة (فواكه احتياطية). */
+    const val RESERVE_ROWS = 5
+    /** البذور في أعلى صفّين فقط. */
+    private const val SEED_ROWS = 2
+    /** مواضع الحجارة الثقيلة: في الصف الثاني (الملاصق للفواكه) كي تتفتت بالمطابقة. */
+    private val HEAVY_COLS = intArrayOf(4, 5, 6, 3, 7)
 
     // ───────────── إنشاء اللوحة ─────────────
     fun newState(level: RescueLevel, rng: Random = Random.Default): RescueState {
         val s = RescueState(level, rng)
         repeat(200) {
+            for (c in 3 until s.cols) s.reserve[c] = RESERVE_ROWS
             for (r in 0 until s.rows) for (c in 0 until s.cols) s.grid[r][c] = null
             fillFruits(s)
             layout(s)
@@ -140,9 +149,10 @@ object RescueEngine {
                     if (r in l.trunkTop..l.trunkBottom) Cell(s.newId(), Kind.TRUNK, anchor = r == l.trunkTop)
                     else Cell(s.newId(), Kind.WALL)
                 else -> {
-                    val ft = l.fruitTop[c - 3]
-                    if (r < ft) Cell(s.newId(), Kind.SEED, heavy = (r to c) in l.heavy, variant = (r * 7 + c * 3) % 6)
-                    else s.grid[r][c]
+                    if (r < SEED_ROWS) {
+                        val heavy = r == SEED_ROWS - 1 && HEAVY_COLS.take(l.heavy.size.coerceAtMost(HEAVY_COLS.size)).contains(c)
+                        Cell(s.newId(), Kind.SEED, heavy = heavy, variant = (r * 7 + c * 3) % 6)
+                    } else s.grid[r][c]
                 }
             }
         }
@@ -232,6 +242,15 @@ object RescueEngine {
                 moves += Move(t.id, r, c, r + 1, nc)
             }
         }
+        // فاكهة احتياطية تنزل من الأعلى حين تفرغ الخلية العليا في العمود
+        for (c in 3 until s.cols) {
+            if (s.grid[0][c] == null && s.reserve[c] > 0) {
+                val cell = Cell(s.newId(), Kind.FRUIT, fruit = s.rng.nextInt(s.level.fruitKinds))
+                s.reserve[c]--
+                s.grid[0][c] = cell
+                moves += Move(cell.id, -1, c, 0, c)
+            }
+        }
         return moves
     }
 
@@ -263,8 +282,7 @@ object RescueEngine {
     fun seedsInColumn(s: RescueState, col: Int): Int = (0 until s.rows).count { s.grid[it][col]?.kind == Kind.SEED }
 
     fun seedsBesideTrunk(s: RescueState): Int {
-        val l = s.level
-        return (l.trunkTop..l.trunkBottom).count { s.grid[it][l.trunkCol + 1]?.kind == Kind.SEED }
+        return seedsInColumn(s, s.level.trunkCol + 1)
     }
 
     /** 0..1 لشريط التقدّم: نسبة تفريغ العمود المجاور للجذع. */

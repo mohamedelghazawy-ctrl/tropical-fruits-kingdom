@@ -118,7 +118,7 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
     fun trunkLean(nowMs: Long): Float {
         if (trunkFalling || state.escaped) return trunkAngle
         val l = state.level
-        val frac = (RescueEngine.seedsBesideTrunk(state).toFloat() / (l.trunkBottom - l.trunkTop + 1)).coerceIn(0f, 1f)
+        val frac = (RescueEngine.seedsBesideTrunk(state).toFloat() / state.seed0.coerceAtLeast(1)).coerceIn(0f, 1f)
         val push = ((pushUntilMs - nowMs) / 1000f).coerceIn(0f, 1f)
         return 0.22f * (1f - frac) + push * (0.03f + sin(nowMs / 65f) * 0.02f)
     }
