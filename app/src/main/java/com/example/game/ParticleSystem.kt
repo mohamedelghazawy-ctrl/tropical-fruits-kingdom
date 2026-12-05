@@ -12,7 +12,7 @@ import kotlin.random.Random
  * الإحداثيات بوحدات الخلية (col + 0.5, row + 0.5) فتتوافق مع أي حجم شاشة.
  * يُستدعى من الـ Main thread فقط (ViewModel + إطار Compose).
  */
-class ParticleSystem(private val capacity: Int = 192) {
+class ParticleSystem(private val capacity: Int = 288) {
     val x = FloatArray(capacity)
     val y = FloatArray(capacity)
     val size = FloatArray(capacity)

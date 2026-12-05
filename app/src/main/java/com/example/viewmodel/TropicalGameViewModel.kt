@@ -557,7 +557,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             }
 
             // Spawn Particles & Popups
-            spawnMatchParticles(matchResult.matchedTiles, state.board)
+            spawnMatchParticles(matchResult.matchedTiles, state.board, combo)
 
             val comboMessage = when {
                 isLargeGroup && combo < 3 -> L.t("تطهير خارق! 💥")
@@ -859,10 +859,14 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
-    private fun spawnMatchParticles(coords: Set<Pair<Int, Int>>, board: List<List<Tile>>) {
+    private fun spawnMatchParticles(coords: Set<Pair<Int, Int>>, board: List<List<Tile>>, combo: Int = 1) {
+        // الجزيئات تزيد مع السلسلة، وتخف عند الأعداد الكبيرة حتى لا تثقل الأجهزة الضعيفة
+        val perTile = (5 + combo * 2).coerceAtMost(14).let { if (coords.size > 12) it / 2 else it }
         coords.forEach { (r, c) ->
             val tile = board.getOrNull(r)?.getOrNull(c) ?: return@forEach
-            particleSystem.emit(c + 0.5f, r + 0.5f, tile.type.splashColor.toArgb())
+            particleSystem.emit(c + 0.5f, r + 0.5f, tile.type.splashColor.toArgb(), perTile)
+            // شرارات بيضاء لامعة عند الكومبو ٣ فأكثر
+            if (combo >= 3) particleSystem.emit(c + 0.5f, r + 0.5f, 0xFFFFF4C2.toInt(), 3)
         }
         particleSystem.notifySpawned()
     }

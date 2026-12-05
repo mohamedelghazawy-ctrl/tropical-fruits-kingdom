@@ -252,7 +252,9 @@ private fun AnimatedTile(
     val scale = remember(tile.id) { Animatable(if (tile.isNew) 0.5f else 1f) }
     LaunchedEffect(tile.id, tile.isMatched) {
         if (tile.isMatched) {
-            scale.animateTo(0f, tween(180, easing = FastOutSlowInEasing))
+            // انتفاخ سريع ثم انكماش: إحساس انفجار بدل اختفاء مباشر
+            scale.animateTo(1.25f, tween(70, easing = FastOutSlowInEasing))
+            scale.animateTo(0f, tween(130, easing = FastOutSlowInEasing))
         } else {
             scale.animateTo(
                 1f,
