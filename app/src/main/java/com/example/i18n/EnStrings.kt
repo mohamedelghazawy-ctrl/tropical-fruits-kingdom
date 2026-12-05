@@ -323,5 +323,6 @@ internal val EN_STRINGS: Map<String, String> = mapOf(
     "لا توجد حركات ممكنة! 🔄 جاري خلط الفواكه..." to "No moves available! 🔄 Shuffling the fruits...",
     "تمت إعادة الترتيب! لديك حركات جديدة 🍍✨" to "Reshuffled! You have new moves 🍍✨",
     "تمت إعادة الترتيب" to "Reshuffled",
+    "إعادة ترتيب 🔀" to "Reshuffling 🔀",
     "إعصار الفواكه! 🌪️" to "Fruit Tornado! 🌪️",
 )

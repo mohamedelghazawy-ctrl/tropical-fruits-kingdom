@@ -728,14 +728,14 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             _gameState.update {
                 it.copy(
                     board = reshuffled,
-                    comboMessage = L.t("تمت إعادة الترتيب! لديك حركات جديدة 🍍✨"),
+                    comboMessage = L.t("إعادة ترتيب 🔀"),
                     isBusyAnimating = false
                 )
             }
 
             delay(1500)
             _gameState.update {
-                if (it.comboMessage?.contains(L.t("تمت إعادة الترتيب")) == true) {
+                if (it.comboMessage?.contains(L.t("إعادة ترتيب 🔀")) == true) {
                     it.copy(comboMessage = null)
                 } else it
             }
