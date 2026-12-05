@@ -74,7 +74,7 @@ class RescueState(val level: RescueLevel, val rng: Random) {
     var escaped = false
     var score = 0
     var seed0 = 1
-    /** فواكه مخفية فوق اللوحة لكل عمود: تنزل واحدة كلما فرغت الخلية العليا. */
+    /** بذور مخفية فوق اللوحة لكل عمود: تنزل واحدة كلما فرغت الخلية العليا. */
     val reserve = IntArray(cols)
     private var nextId = 1L
     fun newId() = nextId++
@@ -100,7 +100,7 @@ sealed interface Step {
 object RescueEngine {
     const val QUEEN_W = 2
     const val QUEEN_H = 4
-    /** عدد الصفوف المخفية فوق اللوحة (فواكه احتياطية). */
+    /** عدد الصفوف المخفية فوق اللوحة (بذور احتياطية). */
     const val RESERVE_ROWS = 5
     /** البذور في أعلى صفّين فقط. */
     private const val SEED_ROWS = 2
@@ -116,7 +116,7 @@ object RescueEngine {
             fillFruits(s)
             layout(s)
             if (findRuns(s).isEmpty() && findHint(s) != null) {
-                s.seed0 = maxOf(1, seedsInColumn(s, level.trunkCol + 1))
+                s.seed0 = maxOf(1, seedsBesideTrunk(s))
                 return s
             }
         }
@@ -242,10 +242,10 @@ object RescueEngine {
                 moves += Move(t.id, r, c, r + 1, nc)
             }
         }
-        // فاكهة احتياطية تنزل من الأعلى حين تفرغ الخلية العليا في العمود
+        // بذرة احتياطية تنزل من الأعلى حين تفرغ الخلية العليا في العمود
         for (c in 3 until s.cols) {
             if (s.grid[0][c] == null && s.reserve[c] > 0) {
-                val cell = Cell(s.newId(), Kind.FRUIT, fruit = s.rng.nextInt(s.level.fruitKinds))
+                val cell = Cell(s.newId(), Kind.SEED, variant = s.rng.nextInt(6))
                 s.reserve[c]--
                 s.grid[0][c] = cell
                 moves += Move(cell.id, -1, c, 0, c)
@@ -281,13 +281,15 @@ object RescueEngine {
     // ───────────── الجذع والتقدّم ─────────────
     fun seedsInColumn(s: RescueState, col: Int): Int = (0 until s.rows).count { s.grid[it][col]?.kind == Kind.SEED }
 
+    /** بذور العمود المجاور للجذع، تشمل المخفية التي لم تنزل بعد. */
     fun seedsBesideTrunk(s: RescueState): Int {
-        return seedsInColumn(s, s.level.trunkCol + 1)
+        val c = s.level.trunkCol + 1
+        return seedsInColumn(s, c) + s.reserve[c]
     }
 
     /** 0..1 لشريط التقدّم: نسبة تفريغ العمود المجاور للجذع. */
     fun trunkProgress(s: RescueState): Float =
-        if (s.escaped) 1f else (1f - seedsInColumn(s, s.level.trunkCol + 1).toFloat() / s.seed0).coerceIn(0f, 1f)
+        if (s.escaped) 1f else (1f - seedsBesideTrunk(s).toFloat() / s.seed0).coerceIn(0f, 1f)
 
     // ───────────── حلقة الحل ─────────────
     private fun settleAll(s: RescueState): Sequence<Step> = sequence {
