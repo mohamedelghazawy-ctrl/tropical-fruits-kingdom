@@ -332,6 +332,8 @@ object RescueEngine {
         if (!s.escaped && seedsBesideTrunk(s) == 0) {
             s.escaped = true
             for (r in l.trunkTop..l.trunkBottom) s.grid[r][l.trunkCol] = null
+            val crushed = crushLane(s)
+            if (crushed.isNotEmpty()) yield(Step.Removed(crushed, 0, 1))
             yield(Step.TrunkFell)
         }
         if (s.escaped) {
@@ -354,6 +356,8 @@ object RescueEngine {
                 if (!s.escaped && seedsBesideTrunk(s) == 0) {
                     s.escaped = true
                     for (r in l.trunkTop..l.trunkBottom) s.grid[r][l.trunkCol] = null
+                    val crushed = crushLane(s)
+                    if (crushed.isNotEmpty()) yield(Step.Removed(crushed, 0, 1))
                     yield(Step.TrunkFell)
                     val used = l.moves - s.movesLeft
                     yield(Step.Ended(Outcome.WON, if (used <= 9) 3 else if (used <= 12) 2 else 1))
@@ -385,6 +389,8 @@ object RescueEngine {
         if (!s.escaped && seedsBesideTrunk(s) == 0) {
             s.escaped = true
             for (r in l.trunkTop..l.trunkBottom) s.grid[r][l.trunkCol] = null
+            val crushed = crushLane(s)
+            if (crushed.isNotEmpty()) yield(Step.Removed(crushed, 0, 1))
             yield(Step.TrunkFell)
             val used = l.moves - s.movesLeft
             yield(Step.Ended(Outcome.WON, if (used <= 9) 3 else if (used <= 12) 2 else 1))
@@ -435,10 +441,28 @@ object RescueEngine {
         if (!s.escaped && seedsBesideTrunk(s) == 0) yieldAll(endTurnFreeOnly(s)) else yieldAll(stuckRelief(s))
     }
 
+    /**
+     * الجذع الساقط يسحق الفواكه التي في طريقه: الصف الذي يرقد عليه (آخر صف للجذع)
+     * وبطول الجذع على يمين العمود. تبقى الفواكه التي فوقه فوق الجسر ولا تُمسّ.
+     */
+    private fun crushLane(s: RescueState): List<RemovedCell> {
+        val l = s.level
+        val len = l.trunkBottom - l.trunkTop + 1
+        val gone = ArrayList<RemovedCell>()
+        val row = l.trunkBottom
+        for (c in (l.trunkCol + 1)..minOf(s.cols - 1, l.trunkCol + len)) {
+            val t = s.grid[row][c] ?: continue
+            if (t.kind == Kind.FRUIT) { gone += RemovedCell(t.id, row, c, t.kind, t.fruit); s.grid[row][c] = null }
+        }
+        return gone
+    }
+
     private fun endTurnFreeOnly(s: RescueState): Sequence<Step> = sequence {
         val l = s.level
         s.escaped = true
         for (r in l.trunkTop..l.trunkBottom) s.grid[r][l.trunkCol] = null
+        val crushed = crushLane(s)
+        if (crushed.isNotEmpty()) yield(Step.Removed(crushed, 0, 1))
         yield(Step.TrunkFell)
         val used = l.moves - s.movesLeft
         yield(Step.Ended(Outcome.WON, if (used <= 9) 3 else if (used <= 12) 2 else 1))

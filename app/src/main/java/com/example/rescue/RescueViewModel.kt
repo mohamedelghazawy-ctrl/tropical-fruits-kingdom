@@ -171,7 +171,7 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
                 ghostTick++
                 version++
                 sfx { sound.playFruitSquishPop() }
-                if (step.cells.any { it.col == 3 }) push(900)
+                if (step.gained > 0 && step.cells.any { it.col == 3 }) push(900)
                 delay(150)
                 ghosts = emptyList(); ghostTick++
             }
