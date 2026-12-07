@@ -66,6 +66,10 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
     var queenDx by mutableFloatStateOf(0f); private set
     var queenDy by mutableFloatStateOf(0f); private set
     var pushUntilMs by mutableStateOf(0L); private set
+    // البرق: توهّج الصولجان، أهداف الصاعقة (صف، عمود)، وتقدّم الصاعقة (0..1) ثم الانفجار (1..2)
+    var scepterGlow by mutableFloatStateOf(0f); private set
+    var boltTargets by mutableStateOf<List<Pair<Int, Int>>>(emptyList()); private set
+    var boltT by mutableFloatStateOf(0f); private set
     var selected by mutableStateOf<Pair<Int, Int>?>(null); private set
 
     // التلميحات: بإعلان لكل محاولة، أو مجانًا بعد خسارتين متتاليتين لنفس المستوى
@@ -216,8 +220,29 @@ class RescueViewModel(application: Application) : AndroidViewModel(application) 
         delay(250)
         pose = QueenPose.IDLE
         tweenValue(1150) { t -> queenDx = 3f * t; queenDy = -0.8f * minOf(1f, t * 6f) - abs(sin(t * 13f)) * 0.1f }
-        queenDy = -0.8f; pose = QueenPose.RELIEF
+        queenDy = -0.8f
+        lightning()
+        pose = QueenPose.RELIEF
         delay(900)
+    }
+
+    /** الملكة ترفع صولجانها (الأناناس يتوهج) فيضرب البرق كل فاكهة باقية ويفرقعها. */
+    private suspend fun lightning() {
+        val targets = ArrayList<Pair<Int, Int>>()
+        for (r in 0 until state.rows) for (c in 0 until state.cols) {
+            if (state.grid[r][c]?.kind == Kind.FRUIT) targets += r to c
+        }
+        if (targets.isEmpty()) return
+        pose = QueenPose.CHEER
+        tweenValue(650) { scepterGlow = it }
+        boltTargets = targets
+        sfx { sound.playLightningZap() }
+        tweenValue(420) { boltT = it }
+        for ((r, c) in targets) state.grid[r][c] = null
+        version++
+        sfx { sound.playLargeMatchImpact(targets.size.coerceAtMost(12)) }
+        tweenValue(380) { boltT = 1f + it }
+        boltTargets = emptyList(); scepterGlow = 0f; boltT = 0f
     }
 
     private suspend fun tweenT(ms: Int) {

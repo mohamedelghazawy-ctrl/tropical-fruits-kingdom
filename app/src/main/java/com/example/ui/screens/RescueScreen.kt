@@ -184,6 +184,12 @@ fun RescueScreen(
                         }.then(Modifier.offset { IntOffset.Zero })
                     )
                 }
+                // طبقة البرق فوق الفواكه
+                Canvas(Modifier.fillMaxSize()) {
+                    frame
+                    vm.boltT
+                    drawLightning(vm, size.width / l.cols, queenImgs, frame)
+                }
             }
             }
         }
@@ -304,4 +310,61 @@ private fun DrawScope.drawTrunkAndQueen(vm: RescueViewModel, cs: Float, imgs: Ma
         dstOffset = IntOffset(((1f + vm.queenDx) * cs - qw / 2).toInt(), ((l.queenRow + vm.queenDy) * cs).toInt()),
         dstSize = IntSize(qw.toInt(), qh.toInt())
     )
+    // توهّج الأناناس أعلى الصولجان
+    val g = vm.scepterGlow
+    if (g > 0f) {
+        val tip = scepterTip(vm, cs, imgs)
+        val pulse = 0.8f + 0.2f * sin(frame / 70f)
+        val rad = cs * (0.25f + 0.75f * g) * pulse
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF3A0).copy(alpha = 0.95f * g), Color(0xFFFFC94D).copy(alpha = 0.55f * g), Color.Transparent), tip, rad), rad, tip)
+    }
+}
+
+/** موضع أناناسة الصولجان على صورة الملكة (تقدير نسبي من الصورة؛ يُضبط بالتجربة). */
+private fun scepterTip(vm: RescueViewModel, cs: Float, imgs: Map<QueenPose, ImageBitmap>): Offset {
+    val l = vm.state.level
+    val q = imgs.getValue(vm.pose)
+    val qh = cs * 4f
+    val qw = qh * q.width / q.height
+    val x0 = (1f + vm.queenDx) * cs - qw / 2
+    val y0 = (l.queenRow + vm.queenDy) * cs
+    return Offset(x0 + qw * 0.09f, y0 + qh * 0.31f)
+}
+
+/** صواعق متعرّجة من الصولجان إلى كل فاكهة، ثم حلقات انفجار عند الأهداف. */
+private fun DrawScope.drawLightning(vm: RescueViewModel, cs: Float, imgs: Map<QueenPose, ImageBitmap>, frame: Long) {
+    val targets = vm.boltTargets
+    val t = vm.boltT
+    if (targets.isEmpty() || t <= 0f) return
+    val tip = scepterTip(vm, cs, imgs)
+    if (t < 1f) {
+        val p = (t * 2f).coerceAtMost(1f)
+        val flick = 0.65f + 0.35f * ((frame / 40L) % 2L).toFloat()
+        targets.forEachIndexed { i, (r, c) ->
+            val end = Offset((c + 0.5f) * cs, (r + 0.5f) * cs)
+            val rnd = kotlin.random.Random(i * 31 + (frame / 60L).toInt())
+            val dx = end.x - tip.x; val dy = end.y - tip.y
+            val len = kotlin.math.sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
+            val nx = -dy / len; val ny = dx / len
+            val segs = 7
+            var prev = tip
+            for (k in 1..segs) {
+                val f = k.toFloat() / segs
+                if (f > p) break
+                val jitter = if (k == segs) 0f else (rnd.nextFloat() - 0.5f) * cs * 0.55f
+                val pt = Offset(tip.x + dx * f + nx * jitter, tip.y + dy * f + ny * jitter)
+                drawLine(Color(0xFFFFE066).copy(alpha = 0.40f * flick), prev, pt, cs * 0.20f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color.White.copy(alpha = flick), prev, pt, cs * 0.06f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                prev = pt
+            }
+            if (p >= 1f) drawCircle(Color.White.copy(alpha = 0.8f * flick), cs * 0.3f, end)
+        }
+    } else {
+        val b = (t - 1f).coerceIn(0f, 1f)
+        targets.forEach { (r, c) ->
+            val ctr = Offset((c + 0.5f) * cs, (r + 0.5f) * cs)
+            drawCircle(Color(0xFFFFE066).copy(alpha = 0.7f * (1f - b)), cs * (0.3f + 0.7f * b), ctr, style = androidx.compose.ui.graphics.drawscope.Stroke(width = cs * 0.12f * (1f - b)))
+            drawCircle(Color.White.copy(alpha = 0.6f * (1f - b)), cs * 0.35f * (1f - b), ctr)
+        }
+    }
 }
