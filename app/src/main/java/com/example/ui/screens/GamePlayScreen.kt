@@ -13,6 +13,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
@@ -57,6 +60,7 @@ import com.example.ui.components.GameBoard
 import com.example.ui.components.GameTopBar
 import com.example.ui.components.PauseDialog
 import com.example.ui.components.QueenPeek
+import com.example.ui.components.FarmGirlsOverlay
 import com.example.ui.components.VictoryDialog
 import kotlinx.coroutines.launch
 
@@ -253,22 +257,31 @@ fun GamePlayScreen(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                QueenPeek(gameState)
+                // اللوحة تنزل بمقدار صف فواكه واحد (إن وُجد فراغ) ليتسع المكان للملكة والفتيات
+                BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    val side: Dp = minOf(maxWidth - 8.dp, 440.dp, maxHeight)
+                    val free: Dp = (maxHeight - side) / 2
+                    val shift: Dp = minOf(side / 8f, free / 2f - 2.dp).coerceAtLeast(0.dp)
 
-                GameBoard(
-                    board = gameState.board,
-                    selectedTile = gameState.selectedTile,
-                    scorePopups = gameState.scorePopups,
-                    particleSystem = particleSystem,
-                    hintedTiles = gameState.hintedTiles,
-                    boosterEffect = gameState.boosterEffect,
-                    onTileClicked = onTileClicked,
-                    onSwipe = onSwipe,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .widthIn(max = 440.dp)
-                        .padding(horizontal = 4.dp)
-                )
+                    QueenPeek(gameState, shift)
+                    FarmGirlsOverlay(gameState, side, shift)
+
+                    GameBoard(
+                        board = gameState.board,
+                        selectedTile = gameState.selectedTile,
+                        scorePopups = gameState.scorePopups,
+                        particleSystem = particleSystem,
+                        hintedTiles = gameState.hintedTiles,
+                        boosterEffect = gameState.boosterEffect,
+                        onTileClicked = onTileClicked,
+                        onSwipe = onSwipe,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 440.dp)
+                            .padding(horizontal = 4.dp)
+                            .offset(y = shift)
+                    )
+                }
 
                 // عنوان المستوى يظهر لحظة الانتقال
                 val bp = bannerP.value

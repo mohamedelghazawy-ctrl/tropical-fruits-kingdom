@@ -21,6 +21,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.LevelConfig
 import com.example.ui.screens.GamePlayScreen
 import com.example.ui.screens.IslandScreen
+import com.example.ui.screens.SeaScreen
+import com.example.ui.screens.FarmScreen
 import com.example.ui.screens.SplashScreen
 import com.example.island.Item
 import com.example.island.PALACE
@@ -164,6 +166,7 @@ fun TropicalCrushApp(viewModel: TropicalGameViewModel) {
 
     val gateMsg by viewModel.gateMessage.collectAsStateWithLifecycle()
     val islandVer by viewModel.islandVersion.collectAsStateWithLifecycle()
+    val farmVer by viewModel.farmVersion.collectAsStateWithLifecycle()
 
     when (currentScreen) {
         ScreenState.SPLASH -> SplashScreen(onFinished = { viewModel.navigateTo(ScreenState.MAIN_MENU) })
@@ -186,7 +189,27 @@ fun TropicalCrushApp(viewModel: TropicalGameViewModel) {
                         Item.ROW -> BoosterType.ROW_BLAST; Item.COL -> BoosterType.COL_BLAST
                     }] ?: 0
                 },
+                onLighthouse = { viewModel.navigateTo(ScreenState.SEA) },
                 onBack = { viewModel.navigateTo(ScreenState.MAIN_MENU) }
+            )
+        }
+
+        ScreenState.SEA -> {
+            SeaScreen(
+                farm = viewModel.farm,
+                version = farmVer,
+                onFirstOpen = { val first = viewModel.farm.firstOpen(); if (first) viewModel.farmChanged(); first },
+                onBack = { viewModel.navigateTo(ScreenState.ISLAND) },
+                onSailed = { viewModel.navigateTo(ScreenState.FARM) }
+            )
+        }
+
+        ScreenState.FARM -> {
+            FarmScreen(
+                farm = viewModel.farm,
+                version = farmVer + islandVer,
+                onChanged = { viewModel.farmChanged() },
+                onBack = { viewModel.navigateTo(ScreenState.SEA) }
             )
         }
 

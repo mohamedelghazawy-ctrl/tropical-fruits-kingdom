@@ -83,6 +83,7 @@ fun IslandScreen(
     onAdBuilder: () -> Unit,
     onAdDouble: (Int) -> Unit,
     bagCount: (Item) -> Int,
+    onLighthouse: () -> Unit = {},
     onBack: () -> Unit
 ) {
     @Suppress("UNUSED_EXPRESSION") version
@@ -150,7 +151,9 @@ fun IslandScreen(
                 // المباني بإحداثيات عالم الجزيرة الأصلية (1400×1875) مُزاحة داخل نافذة الكاميرا
                 Box(Modifier.requiredSize(WORLD_W.dp, WORLD_H.dp).offset(x = WIN_X.dp, y = WIN_Y.dp)) {
                     val all = (Sites.ALL.map { it.id } + PALACE).sortedBy { IslandData.POS.getValue(it).second }
-                    for (id in all) SiteView(engine, id, selected == id, now) { selected = id }
+                    for (id in all) SiteView(engine, id, selected == id, now) {
+                        if (id == Sites.LIGHTHOUSE && engine.s.pal >= 3) onLighthouse() else selected = id
+                    }
                     com.example.ui.components.IslandSkyFx()
                 }
                 // مراكب المرفأ على البحر (بإحداثيات النافذة؛ تتحرك مع الفيديو والعالم)
@@ -252,8 +255,10 @@ private fun SiteView(engine: IslandEngine, id: Int, selected: Boolean, now: Long
     }
     val meta = (if (built) IslandData.BMETA else IslandData.RMETA).getValue(id)
     val w = meta.w * BDS * IFAC; val h = meta.h * BDS * IFAC; val off = meta.off * BDS * IFAC
-    val res = drawableId((if (built) "isl_b" else "isl_r") + id)
-    val dim = site.soon
+    // المنارة المرمَّمة المضيئة بمجرد وصول القصر للمستوى ٣
+    val lit = id == Sites.LIGHTHOUSE && engine.s.pal >= 3
+    val res = drawableId((if (built || lit) "isl_b" else "isl_r") + id)
+    val dim = site.soon && !lit
     Image(
         painterResource(res), name,
         Modifier.offset(x = (dpX - w / 2).dp, y = (dpY - (h - off)).dp).size(w.dp, h.dp)

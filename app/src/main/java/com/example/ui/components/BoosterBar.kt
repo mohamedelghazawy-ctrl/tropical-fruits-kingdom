@@ -64,27 +64,6 @@ fun BoosterBar(
             .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Active booster prompt
-        AnimatedVisibility(
-            visible = activeBooster != null,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = Color(0xEEFFB703),
-                modifier = Modifier.padding(bottom = 6.dp)
-            ) {
-                Text(
-                    text = L.f("انقر على أي خلية لاستخدام {0}", activeBooster?.titleAr),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF092318),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                )
-            }
-        }
-
         // Booster Buttons Row
         Row(
             modifier = Modifier.fillMaxWidth(),

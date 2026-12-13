@@ -68,7 +68,7 @@ private fun waveRes(frame: Int): Int = when (frame) {
  * لا تأخذ مساحة من اللوحة: تظهر فقط لو فيه فراغ فوقها.
  */
 @Composable
-fun QueenPeek(gameState: GameState) {
+fun QueenPeek(gameState: GameState, shift: Dp = 0.dp) {
     val wavingState = remember { mutableStateOf(false) }
     val frameState = remember { mutableIntStateOf(0) }
 
@@ -93,7 +93,7 @@ fun QueenPeek(gameState: GameState) {
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val side: Dp = minOf(maxWidth - 8.dp, 440.dp, maxHeight)
-        val slack: Dp = (maxHeight - side) / 2
+        val slack: Dp = (maxHeight - side) / 2 + shift
         if (slack < 36.dp) return@BoxWithConstraints
         val overlap = 12.dp
         val visible: Dp = minOf(slack + overlap, 150.dp)

@@ -10,7 +10,8 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -33,6 +34,7 @@ private val DESTS = listOf(Pt(-90f, 2050f), Pt(560f, 2330f), Pt(1180f, 2220f), P
 
 @Composable
 fun IslandBoatsFx(count: Int, boatEnd: (Int) -> Long, tripMs: () -> Long, offX: Float, offY: Float) {
+    val ship = ImageBitmap.imageResource(com.example.R.drawable.fm_ship)
     val frame = remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) { while (true) withFrameMillis { frame.longValue = it } }
     Canvas(Modifier.fillMaxSize()) {
@@ -46,7 +48,7 @@ fun IslandBoatsFx(count: Int, boatEnd: (Int) -> Long, tripMs: () -> Long, offX: 
             if (end < 0L) {
                 // راسي عند الرصيف: تمايل خفيف
                 val bob = sin(ft * 1.6f + i) * 2.5f
-                drawBoat(Pt((dock.x + offX), dock.y + offY + bob), -90f + sin(ft * 1.1f + i) * 3f, u, 0f, ft)
+                drawBoat(ship, Pt((dock.x + offX), dock.y + offY + bob), -90f + sin(ft * 1.1f + i) * 3f, u, 0f, ft)
             } else {
                 val p = (1f - (end - now) / total).coerceIn(0f, 1f)
                 val f = DESTS[i % DESTS.size]
@@ -65,52 +67,42 @@ fun IslandBoatsFx(count: Int, boatEnd: (Int) -> Long, tripMs: () -> Long, offX: 
                 val turn = ((p - 0.42f) / 0.16f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
                 ang += 180f * turn
                 val speed = abs(sin((2.0 * PI).toFloat() * p))
-                drawBoat(Pt(bx + offX, by + offY + sin(ft * 2f + i) * 1.5f), ang, u, speed, ft)
+                drawBoat(ship, Pt(bx + offX, by + offY + sin(ft * 2f + i) * 1.5f), ang, u, speed, ft)
             }
         }
     }
 }
 
-private fun DrawScope.drawBoat(at: Pt, angleDeg: Float, u: Float, speed: Float, ft: Float) {
-    val k = 1.9f * u
-    // مياه حول المركب: حلقة رغوة خفيفة
-    drawCircle(Color.White.copy(alpha = 0.10f), radius = 30f * k, center = Offset(at.x * u, at.y * u))
+private fun DrawScope.drawBoat(img: ImageBitmap, at: Pt, angleDeg: Float, u: Float, speed: Float, ft: Float) {
+    // صورة السفينة تواجه اليسار؛ تنعكس أفقيًا عندما يتجه المركب يمينًا
+    val rad = angleDeg * PI.toFloat() / 180f
+    val flip = cos(rad) > 0.05f
+    val w = 200f * u
+    val h = w * img.height / img.width.toFloat()
+    val cx = at.x * u; val cy = at.y * u
+    val tilt = sin(ft * 1.7f) * 2.5f
+    // ظل على الماء
+    drawOval(Color(0x55062A3A), topLeft = Offset(cx - w * 0.42f, cy + h * 0.18f), size = androidx.compose.ui.geometry.Size(w * 0.84f, h * 0.18f))
+    // أثر الموج خلف المؤخرة (أفقي)
+    if (speed > 0.05f) {
+        val a = 0.45f * speed
+        val dir = if (flip) -1f else 1f            // المؤخرة عكس اتجاه الحركة
+        val sx = cx + dir * w * 0.36f; val sy = cy + h * 0.22f
+        for (k in 0..2) {
+            val y = sy + (k - 1) * 9f * u
+            drawLine(Color.White.copy(alpha = a * (1f - 0.25f * k)), Offset(sx, y), Offset(sx + dir * (50f + 70f * speed) * u, y), strokeWidth = 3.2f * u, cap = StrokeCap.Round)
+        }
+    }
     withTransform({
-        translate(at.x * u, at.y * u)
-        rotate(angleDeg, Offset.Zero)
-        scale(k, k, Offset.Zero)
+        translate(cx, cy)
+        rotate(tilt, Offset.Zero)
+        if (flip) scale(-1f, 1f, Offset.Zero)
     }) {
-        // أثر الموج خلف المركب
-        if (speed > 0.05f) {
-            val a = 0.40f * speed
-            for (s in listOf(-1f, 1f)) {
-                drawLine(Color.White.copy(alpha = a), Offset(-24f, 6f * s), Offset(-24f - 70f * speed, 20f * s), strokeWidth = 3.2f, cap = StrokeCap.Round)
-                drawLine(Color.White.copy(alpha = a * 0.6f), Offset(-24f, 4f * s), Offset(-24f - 46f * speed, 11f * s), strokeWidth = 2.2f, cap = StrokeCap.Round)
-            }
-            drawCircle(Color.White.copy(alpha = a), radius = 6f + 3f * sin(ft * 9f), center = Offset(28f, 0f))
-        }
-        // ظل
-        val hull = Path().apply {
-            moveTo(28f, 0f); cubicTo(16f, -10f, -10f, -11f, -24f, -8f)
-            lineTo(-24f, 8f); cubicTo(-10f, 11f, 16f, 10f, 28f, 0f); close()
-        }
-        withTransform({ translate(3f, 4f) }) { drawPath(hull, Color(0x55062A3A)) }
-        // الهيكل وسطح المركب
-        drawPath(hull, Color(0xFF8D5524))
-        drawPath(hull, Color(0xFFFFB703), style = Stroke(width = 1.6f))
-        val deck = Path().apply {
-            moveTo(22f, 0f); cubicTo(12f, -6.5f, -8f, -7f, -20f, -5f)
-            lineTo(-20f, 5f); cubicTo(-8f, 7f, 12f, 6.5f, 22f, 0f); close()
-        }
-        drawPath(deck, Color(0xFFD9A066))
-        // الشراع (من الأعلى) وسارية
-        val sail = Path().apply {
-            moveTo(-14f, 0f); quadraticTo(0f, -22f, 16f, -3f); quadraticTo(2f, -6f, -14f, 0f); close()
-        }
-        drawPath(sail, Color(0xFFFDFDFD))
-        drawPath(sail, Color(0xFFE63946), style = Stroke(width = 1.4f))
-        drawCircle(Color(0xFF4A2B12), radius = 2.6f, center = Offset(2f, 0f))
-        // راية صغيرة تهتز
-        drawLine(Color(0xFFE63946), Offset(2f, 0f), Offset(-6f, 3f + sin(ft * 6f) * 1.5f), strokeWidth = 1.8f, cap = StrokeCap.Round)
+        drawImage(
+            image = img,
+            dstOffset = androidx.compose.ui.unit.IntOffset((-w / 2f).toInt(), (-h * 0.62f).toInt()),
+            dstSize = androidx.compose.ui.unit.IntSize(w.toInt(), h.toInt()),
+            filterQuality = androidx.compose.ui.graphics.FilterQuality.High
+        )
     }
 }

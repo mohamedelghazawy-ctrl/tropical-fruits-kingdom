@@ -28,6 +28,7 @@ import com.example.model.GameState
 import com.example.model.GameStatus
 import com.example.model.LevelConfig
 import com.example.model.ScorePopup
+import com.example.model.SeedFx
 import com.example.model.SpecialType
 import com.example.model.Tile
 import kotlinx.coroutines.delay
@@ -44,7 +45,9 @@ enum class ScreenState {
     MAIN_MENU,
     LEVEL_MAP,
     GAMEPLAY,
-    RESCUE
+    RESCUE,
+    SEA,
+    FARM
 }
 
 class TropicalGameViewModel(application: Application) : AndroidViewModel(application) {
@@ -81,6 +84,23 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
     private val _islandVer = MutableStateFlow(0)
     /** يزداد عند أي تغيّر في الجزيرة لتُعاد تركيب الشاشات. */
     val islandVersion: StateFlow<Int> = _islandVer.asStateFlow()
+    // ───── المنارة وجزيرة الفاكهة ─────
+    val farm: com.example.farm.FarmEngine = com.example.farm.FarmEngine.decode(
+        prefs.getString("farm_save", "") ?: "",
+        { island.s.gems }, { island.s.gems += it }, { island.s.pal }
+    )
+    private val _farmVer = MutableStateFlow(0)
+    val farmVersion: StateFlow<Int> = _farmVer.asStateFlow()
+
+    /** حفظ المزرعة (والجواهر معها) وإعادة تركيب الشاشات. */
+    fun farmChanged() {
+        prefs.edit().putString("farm_save", farm.encode()).apply()
+        _farmVer.update { it + 1 }
+        islandChanged()
+    }
+
+    private fun seedToast(msg: String) { _gameState.update { it.copy(seedToast = msg, seedToastId = System.nanoTime()) } }
+
     private val _gateMsg = MutableStateFlow<String?>(null)
     /** رسالة البوابة المغلقة (تُعرض على الخريطة) أو null. */
     val gateMessage: StateFlow<String?> = _gateMsg.asStateFlow()
@@ -387,6 +407,9 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
                 hintsUnlocked = levelNum <= FREE_HINT_LEVELS || (lossStreak[levelNum] ?: 0) >= 2,
                 revived = false,
                 boosterEffect = null,
+                farmOn = farm.unlocked(),
+                seedFx = emptyList(),
+                seedToast = null,
                 levelSession = System.nanoTime()
             )
         }
@@ -586,6 +609,32 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             }
             daily.record(com.example.daily.MType.SCORE, earnedScore)
 
+            // المنارة: كل فاكهة هدف تختفي ترسل بذرة إلى سلة فتاتها، وعند اكتمال الهدف تُمنح البذور
+            var newSeedFx: List<SeedFx> = emptyList()
+            var seedMsg: String? = null
+            if (state.farmOn) {
+                val fx = ArrayList<SeedFx>()
+                matchResult.collectedByType.forEach { (fruit, count) ->
+                    val goal = state.levelConfig.targetFruits[fruit] ?: return@forEach
+                    val before = state.collectedFruits[fruit] ?: 0
+                    val counted = minOf(count, (goal - before).coerceAtLeast(0))
+                    if (counted > 0) {
+                        val cells = matchResult.matchedTiles.filter { (r, c) -> state.board[r][c].type == fruit }.take(minOf(counted, 9))
+                        cells.forEachIndexed { k, (r, c) ->
+                            val n = if (k == 0) counted - (cells.size - 1) else 1
+                            fx.add(SeedFx(System.nanoTime() + k, fruit, r, c, n.coerceAtLeast(1)))
+                        }
+                    }
+                    if (before < goal && (updatedCollected[fruit] ?: 0) >= goal) {
+                        val seeds = farm.seedsForGoal(goal)
+                        farm.addSeeds(fruit.ordinal, seeds)
+                        seedMsg = L.f("🌱 +{0} بذور {1}", L.digits(seeds.toString()), fruit.arabicName)
+                    }
+                }
+                newSeedFx = fx
+                if (seedMsg != null) farmChanged()
+            }
+
             // Mark matched tiles for shrink animation
             val shrinkingBoard = state.board.map { row ->
                 row.map { tile ->
@@ -600,6 +649,9 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
                     board = shrinkingBoard,
                     score = it.score + earnedScore,
                     collectedFruits = updatedCollected,
+                    seedFx = (it.seedFx + newSeedFx).takeLast(40),
+                    seedToast = seedMsg ?: it.seedToast,
+                    seedToastId = if (seedMsg != null) System.nanoTime() else it.seedToastId,
                     comboCount = combo,
                     comboMessage = comboMessage,
                     scorePopups = it.scorePopups + popup,
@@ -674,6 +726,10 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         if (gain > 0) island.s.gems += gain
         if (gain > 0 || gift > 0) islandChanged()
         saveScoreAndStars(state.levelConfig.levelNumber, state.score, earnedStars)
+        if (farm.onWin(System.currentTimeMillis()) > 0) {
+            farmChanged()
+            seedToast(L.t("🌴 نسيم الجزيرة: المحاصيل أسرع ١٠ دقائق"))
+        }
         _gameState.update { it.copy(status = GameStatus.WON, isBusyAnimating = false) }
         com.example.analytics.Track.levelWin(lvl, earnedStars, state.score, state.movesRemaining)
         if (state.soundEnabled) soundHelper.playVictory()

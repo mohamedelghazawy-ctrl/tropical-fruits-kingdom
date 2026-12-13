@@ -45,6 +45,15 @@ val BoosterType.fxImpactMs: Long
         BoosterType.SHUFFLE -> 620L
     }
 
+/** بذرة تطير من خلية فاكهة هدف إلى سلة فتاتها (المنارة). n = عدد الفواكه التي تمثلها. */
+data class SeedFx(
+    val id: Long,
+    val type: FruitType,
+    val row: Int,
+    val col: Int,
+    val n: Int = 1
+)
+
 data class ScorePopup(
     val id: Long,
     val text: String,
@@ -89,7 +98,13 @@ data class GameState(
     val shakeTimestamp: Long = 0L,
     val shakeIntensity: Float = 1f,
     /** استُخدم إعلان الإنقاذ في هذه المحاولة (مرة واحدة). */
-    val revived: Boolean = false
+    val revived: Boolean = false,
+    /** المنارة مفتوحة: تظهر فتيات الأهداف وتطير البذور. */
+    val farmOn: Boolean = false,
+    val seedFx: List<SeedFx> = emptyList(),
+    /** رسالة قصيرة (بذور مكتسبة / نسيم الجزيرة) ومعرّفها ليعاد عرضها. */
+    val seedToast: String? = null,
+    val seedToastId: Long = 0L
 ) {
     val currentStars: Int
         get() {
