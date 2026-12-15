@@ -135,10 +135,22 @@ class IslandEngine(val s: IslandState = IslandState(), val rng: Random = Random.
 
     // ---- الإنتاج: السوق جواهر، الورشة مطارق، المعصرة أعاصير
     private fun rate(id: Int, l: Int): Double = when (id) {
-        Sites.MARKET -> 1.5 + .8 * (l - 1)
+        Sites.MARKET -> 4.5 + 1.0 * (l - 1)      // ٥٤ جوهرة كل ١٢ ساعة في المستوى ١، وتزيد ١٢ كل مستوى
         Sites.WORKSHOP -> (1 + .15 * (l - 1)) / 12
         Sites.MILL -> (1 + .12 * (l - 1)) / 12
         else -> 0.0
+    }
+    /** سطر «ما يعطيه المبنى في هذا المستوى» لنافذة المعلومات، أو null إن لم يكن للمبنى دخل. */
+    fun infoLine(id: Int, l: Int): String? {
+        fun one(v: Double) = L.digits("%.1f".format(java.util.Locale.US, v))
+        return when (id) {
+            Sites.MARKET -> L.f("💎 {0} كل ١٢ ساعة", L.digits(Math.round(rate(id, l) * IDLE_HOURS).toString()))
+            Sites.WORKSHOP -> L.f("🔨 {0} مطرقة كل ١٢ ساعة", one(rate(id, l) * IDLE_HOURS))
+            Sites.MILL -> L.f("🌪️ {0} إعصار كل ١٢ ساعة", one(rate(id, l) * IDLE_HOURS))
+            Sites.HALL -> L.f("💎 +{0} عند إنقاذ الملكة", L.digits((5 * l).toString()))
+            Sites.FOUNTAIN -> L.f("🌠 💎 من {0} إلى {1} يوميًا أو أدوات", L.digits((10 + 3 * l).toString()), L.digits((40 + 12 * l).toString()))
+            else -> null
+        }
     }
     fun produces(id: Int) = id == Sites.MARKET || id == Sites.WORKSHOP || id == Sites.MILL
     fun prodVal(id: Int, now: Long): Double {

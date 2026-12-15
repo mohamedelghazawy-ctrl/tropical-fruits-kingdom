@@ -838,7 +838,11 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         viewModelScope.launch {
             // الإعصار يلف أولاً ثم تتبدل الفواكه في منتصفه
             delay(BoosterType.SHUFFLE.fxImpactMs)
-            val shuffled = GameEngine.shuffleBoard(_gameState.value.board)
+            val cur = _gameState.value
+            val needs = cur.levelConfig.targetFruits
+                .mapValues { (fruit, goal) -> goal - (cur.collectedFruits[fruit] ?: 0) }
+                .filterValues { it > 0 }
+            val shuffled = GameEngine.smartShuffleBoard(cur.board, needs, maxAdd = 5)
             _gameState.update {
                 it.copy(board = shuffled, comboMessage = L.t("إعصار الفواكه! 🌪️"))
             }

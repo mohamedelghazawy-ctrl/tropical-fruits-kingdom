@@ -551,4 +551,102 @@ object GameEngine {
     }
 
     fun shuffleBoard(board: List<List<Tile>>): List<List<Tile>> = reshuffleBoardWhenNoMoves(board)
+
+    /**
+     * إعصار موجَّه بالأهداف: يخلط الفواكه العادية (والفواكه الخاصة تبقى في أماكنها)،
+     * ويضمن حركة تطابق واحدة على الأقل بالفاكهة المطلوبة الأبعد عن الاكتمال،
+     * ويحوّل حتى [maxAdd] فواكه أخرى إلى هذا النوع قريبة من بعضها (بقدر ما ينقص الهدف).
+     * [needs] = المتبقي من كل هدف. بدون أهداف يتصرف كالخلط العادي.
+     */
+    fun smartShuffleBoard(
+        board: List<List<Tile>>,
+        needs: Map<FruitType, Int>,
+        maxAdd: Int = 5
+    ): List<List<Tile>> {
+        val live = needs.filter { it.value > 0 }
+        if (live.isEmpty()) return shuffleBoard(board)
+        val rows = board.size
+        val cols = board[0].size
+        val target = live.entries.maxByOrNull { it.value }!!.key
+        val remaining = live.getValue(target)
+        val goalTypes = live.keys
+        val onBoard = board.sumOf { row -> row.count { it.type == target } }
+        val lack = (remaining - onBoard).coerceAtLeast(0)
+        // نمط الإضافة يحتاج ٣ فواكه على الأقل ليصنع حركة مضمونة
+        val add = if (lack > 0) minOf(maxOf(lack, 3), maxAdd) else 0
+
+        val freeCells = ArrayList<Pair<Int, Int>>()
+        for (r in 0 until rows) for (c in 0 until cols) if (!board[r][c].hasSpecial()) freeCells.add(r to c)
+        val pool = freeCells.map { (r, c) ->
+            board[r][c].copy(id = getNextId(), isMatched = false, isSelected = false, isNew = true)
+        }
+
+        repeat(250) {
+            val shuffled = pool.shuffled()
+            val grid = Array(rows) { r ->
+                Array<Tile?>(cols) { c -> if (board[r][c].hasSpecial()) board[r][c].copy(isMatched = false, isSelected = false) else null }
+            }
+            freeCells.forEachIndexed { i, (r, c) -> grid[r][c] = shuffled[i].copy(row = r, col = c) }
+            if (add > 0 && !placeGoalCluster(grid, target, add, goalTypes)) return@repeat
+            val candidate = List(rows) { r -> List(cols) { c -> grid[r][c]!! } }
+            if (findRawMatches(candidate).isEmpty() && goalMoveExists(candidate, target)) return candidate
+        }
+        return shuffleBoard(board)
+    }
+
+    /** يضع النمط «ف ف _ ف» (أفقيًا أو رأسيًا) من فاكهة الهدف، ثم يكمل الإضافة بجواره. */
+    private fun placeGoalCluster(grid: Array<Array<Tile?>>, target: FruitType, add: Int, goals: Set<FruitType>): Boolean {
+        val rows = grid.size
+        val cols = grid[0].size
+        fun free(r: Int, c: Int) = grid[r][c]?.hasSpecial() == false
+        val horizontal = kotlin.random.Random.nextBoolean()
+        val len = 4
+        val maxR = if (horizontal) rows else rows - len + 1
+        val maxC = if (horizontal) cols - len + 1 else cols
+        if (maxR <= 0 || maxC <= 0) return false
+        val r0 = (0 until maxR).random()
+        val c0 = (0 until maxC).random()
+        val cells = List(len) { k -> if (horizontal) r0 to (c0 + k) else (r0 + k) to c0 }
+        if (cells.any { (r, c) -> !free(r, c) }) return false
+        if (grid[cells[2].first][cells[2].second]!!.type == target) return false   // الفجوة ليست من الهدف
+        var changed = 0
+        for (k in intArrayOf(0, 1, 3)) {
+            val (r, c) = cells[k]
+            val t = grid[r][c]!!
+            if (t.type != target) { grid[r][c] = t.copy(type = target); changed++ }
+        }
+        val left = add - changed
+        if (left > 0) {
+            val near = ArrayList<Pair<Int, Int>>()
+            for (r in 0 until rows) for (c in 0 until cols) {
+                if (!free(r, c) || (r to c) in cells || grid[r][c]!!.type == target) continue
+                if (cells.any { (cr, cc) -> kotlin.math.abs(cr - r) <= 2 && kotlin.math.abs(cc - c) <= 2 }) near.add(r to c)
+            }
+            // نبدّل الفواكه غير المطلوبة أولًا حتى لا نُضعف هدفًا آخر
+            val ordered = near.shuffled().sortedBy { (r, c) -> if (grid[r][c]!!.type in goals) 1 else 0 }
+            for ((r, c) in ordered.take(left)) grid[r][c] = grid[r][c]!!.copy(type = target)
+        }
+        return true
+    }
+
+    /** هل توجد حركة تبديل واحدة تصنع تطابقًا يشمل فاكهة [target]؟ */
+    private fun goalMoveExists(board: List<List<Tile>>, target: FruitType): Boolean {
+        val rows = board.size
+        val cols = board[0].size
+        for (r in 0 until rows) for (c in 0 until cols) {
+            for ((dr, dc) in listOf(0 to 1, 1 to 0)) {
+                val r2 = r + dr
+                val c2 = c + dc
+                if (r2 >= rows || c2 >= cols) continue
+                val a = board[r][c]
+                val b = board[r2][c2]
+                if (a.type == b.type) continue
+                val m = board.map { it.toMutableList() }
+                m[r][c] = b.copy(row = r, col = c)
+                m[r2][c2] = a.copy(row = r2, col = c2)
+                if (findRawMatches(m).any { (rr, cc) -> m[rr][cc].type == target }) return true
+            }
+        }
+        return false
+    }
 }

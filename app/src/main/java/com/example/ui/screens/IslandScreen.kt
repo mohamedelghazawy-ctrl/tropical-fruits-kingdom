@@ -298,7 +298,41 @@ private fun SiteSheet(
     val q = engine.inQ(id)
     var pick by remember(id) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().heightIn(max = 470.dp).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(L.f("{0} — المستوى {1}", if (id == PALACE) L.t("قصر الملكة") else site.name, fa(lv)), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+        var info by remember(id) { mutableStateOf(false) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                L.f("{0} — المستوى {1}", if (id == PALACE) L.t("قصر الملكة") else site.name, fa(lv)),
+                color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, modifier = Modifier.weight(1f)
+            )
+            if (engine.infoLine(id, 1) != null) {
+                Box(
+                    Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFFFB703)).clickable { info = true },
+                    contentAlignment = Alignment.Center
+                ) { Text("!", color = Color(0xFF3A2200), fontWeight = FontWeight.Black, fontSize = 18.sp) }
+            }
+        }
+        if (info) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { info = false },
+                confirmButton = { TextButton(onClick = { info = false }) { Text(L.t("إغلاق")) } },
+                title = { Text(L.f("{0}: الدخل لكل مستوى", site.name), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp) },
+                text = {
+                    androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        items((1..site.max).toList()) { l ->
+                            val cur = l == lv
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp))
+                                    .background(if (cur) Color(0x33FFB703) else Color.Transparent).padding(horizontal = 8.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(L.f("المستوى {0}", fa(l)), fontWeight = if (cur) FontWeight.ExtraBold else FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.width(96.dp))
+                                Text(engine.infoLine(id, l) ?: "", fontSize = 14.sp, fontWeight = if (cur) FontWeight.ExtraBold else FontWeight.Normal)
+                            }
+                        }
+                    }
+                }
+            )
+        }
         Text(site.perk, color = Color(0xFFBFE9FF), fontSize = 13.sp)
 
         // بناء / ترقية

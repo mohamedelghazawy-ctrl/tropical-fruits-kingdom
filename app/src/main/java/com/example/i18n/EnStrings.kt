@@ -366,4 +366,10 @@ internal val EN_STRINGS: Map<String, String> = mapOf(
     "🌱 +{0} بذور {1}" to "🌱 +{0} {1} seeds",
     "🌴 نسيم الجزيرة: المحاصيل أسرع ١٠ دقائق" to "🌴 Island breeze: crops are 10 minutes faster",
     "🌱 هدية البداية: بذور فراولة وكيوي" to "🌱 Starter gift: strawberry and kiwi seeds",
+    "💎 {0} كل ١٢ ساعة" to "💎 {0} every 12 h",
+    "🔨 {0} مطرقة كل ١٢ ساعة" to "🔨 {0} hammers every 12 h",
+    "🌪️ {0} إعصار كل ١٢ ساعة" to "🌪️ {0} tornadoes every 12 h",
+    "💎 +{0} عند إنقاذ الملكة" to "💎 +{0} when the Queen is rescued",
+    "🌠 💎 من {0} إلى {1} يوميًا أو أدوات" to "🌠 💎 {0} to {1} daily, or boosters",
+    "{0}: الدخل لكل مستوى" to "{0}: income per level",
 )
