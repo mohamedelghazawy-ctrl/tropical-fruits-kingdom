@@ -146,10 +146,14 @@ fun LevelMapScreen(
             (levelCompletions[n - 1] ?: 0) > 0) && !rescueBlocks(n)
         )
 
-    val currentLevel = levels.firstOrNull { isUnlocked(it.levelNumber) && (levelStars[it.levelNumber] ?: 0) == 0 }
-        ?.levelNumber ?: LEVEL_COUNT
+    // الموضع الحالي: أول عقدة مفتوحة لم تُكتمل بعد، وقد تكون عقدة إنقاذ الملكة (بعد كل ٥ جزر)
+    val currentSlot = slots.firstOrNull { slot ->
+        if (slot < 0) (levelStars[-slot * RESCUE_EVERY] ?: 0) > 0 && (rescueStars[-slot] ?: 0) == 0
+        else isUnlocked(slot) && (levelStars[slot] ?: 0) == 0
+    } ?: slots.last()
+    val currentLevel = if (currentSlot > 0) currentSlot else -1   // التمييز على الجزر فقط
     val totalStars = levelStars.values.sum()
-    val currentIndex = slots.indexOf(currentLevel).coerceAtLeast(0)
+    val currentIndex = slots.indexOf(currentSlot).coerceAtLeast(0)
     val doneFlags = remember(levelStars, rescueStars, slots) { slots.map { slotStars(it) > 0 } }
 
     val scroll = rememberScrollState()
@@ -172,7 +176,7 @@ fun LevelMapScreen(
             fun centerY(i: Int): Dp = totalH - BOTTOM_PAD - GAP * i
 
             // ابدأ من الجزيرة الحالية في منتصف الشاشة
-            LaunchedEffect(currentLevel) {
+            LaunchedEffect(currentSlot) {
                 snapshotFlow { scroll.maxValue }.first { it > 0 }
                 val target = with(density) { centerY(currentIndex).toPx() } - viewportPx / 2f
                 scroll.scrollTo(target.toInt().coerceIn(0, scroll.maxValue))
