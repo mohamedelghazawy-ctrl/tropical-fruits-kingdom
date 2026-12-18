@@ -65,6 +65,31 @@ import kotlin.math.sin
 private val SEA_PATH = listOf(81f to 89f, 82f to 77f, 82f to 60f, 79f to 47f, 76f to 40.5f)
 private const val SEA_SAIL_MS = 4000
 
+/** مسار ناعم (Catmull-Rom) مُعاد أخذ عيناته بمسافات متساوية كي تبحر السفينة بسرعة منتظمة وبلا تعرّج. */
+private val SEA_CURVE: List<Triple<Float, Float, Float>> by lazy {   // (x, y, الطول التراكمي)
+    val pts = SEA_PATH
+    fun cr(a: Float, b: Float, c: Float, d: Float, t: Float) =
+        0.5f * ((2f * b) + (-a + c) * t + (2f * a - 5f * b + 4f * c - d) * t * t + (-a + 3f * b - 3f * c + d) * t * t * t)
+    val raw = ArrayList<Pair<Float, Float>>()
+    for (i in 0 until pts.size - 1) {
+        val p0 = pts[maxOf(0, i - 1)]; val p1 = pts[i]; val p2 = pts[i + 1]; val p3 = pts[minOf(pts.size - 1, i + 2)]
+        for (k in 0 until 40) { val t = k / 40f; raw.add(cr(p0.first, p1.first, p2.first, p3.first, t) to cr(p0.second, p1.second, p2.second, p3.second, t)) }
+    }
+    raw.add(pts.last())
+    var acc = 0f
+    raw.mapIndexed { i, q -> if (i > 0) acc += kotlin.math.hypot(q.first - raw[i - 1].first, q.second - raw[i - 1].second); Triple(q.first, q.second, acc) }
+}
+
+/** الموضع والاتجاه (بالدرجات) عند نسبة p من الطول الكلي. */
+private fun seaPoint(p: Float): Triple<Float, Float, Float> {
+    val c = SEA_CURVE; val total = c.last().third; val d = p.coerceIn(0f, 1f) * total
+    var i = 1; while (i < c.size - 1 && c[i].third < d) i++
+    val a = c[i - 1]; val b = c[i]; val seg = (b.third - a.third).coerceAtLeast(1e-4f); val f = ((d - a.third) / seg).coerceIn(0f, 1f)
+    val j = minOf(c.size - 1, i + 3); val k = maxOf(0, i - 4)   // اتجاه مُمهّد من نقاط أبعد
+    val hd = atan2(c[j].first - c[k].first, c[k].second - c[j].second) * 180f / PI.toFloat()
+    return Triple(a.first + (b.first - a.first) * f, a.second + (b.second - a.second) * f, hd)
+}
+
 /**
  * خريطة البحر (المنارة): السفينة عند الرصيف، وجزيرة الفاكهة تظهر بعد مشهد افتتاحي.
  * الضغط على الجزيرة يُبحر بالسفينة ٤ ثوانٍ فوق الماء ثم تُفتح شاشة المزرعة.
@@ -201,17 +226,11 @@ fun SeaScreen(
 
             // السفينة: عند الرصيف تتمايل، وعند الضغط تُبحر على المسار
             val p = sailP.value
-            val n = SEA_PATH.size - 1
-            val seg = minOf(n - 1, (p * n).toInt())
-            val lf = p * n - seg
-            val (ax, ay) = SEA_PATH[seg]; val (cx2, cy2) = SEA_PATH[seg + 1]
-            val sx = ax + (cx2 - ax) * lf
-            val sy = ay + (cy2 - ay) * lf
-            val heading = (atan2(cx2 - ax, ay - cy2) * 180f / PI.toFloat())
+            val (sx, sy, heading) = seaPoint(p)
             val sailingNow = sailing || p > 0f
             val shipX = if (sailingNow) sx else SEA_PATH[0].first
             val shipY = if (sailingNow) sy else SEA_PATH[0].second + bob.value
-            val rot = if (sailingNow) heading * 0.12f + sin(p * 40f) * 2.2f else bob.value * 1.5f
+            val rot = if (sailingNow) heading * 0.12f + sin(p * 12f) * 1.1f else bob.value * 1.5f
             PctBox(shipX / 100f, shipY / 100f, 0.19f, shipAr, wD, hD, Modifier.graphicsLayer { rotationZ = rot }) {
                 Image(painterResource(shipRes), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
             }
