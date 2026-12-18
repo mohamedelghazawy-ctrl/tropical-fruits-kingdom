@@ -87,7 +87,7 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp) {
         val u = boxW / 100f
         val bh = u * 7.4f
         val goals = gs.levelConfig.targetFruits
-        val maxGirls = if (gs.levelConfig.levelNumber % 5 == 0) 3 else 2
+        val maxGirls = 3   // كل أهداف المرحلة (حتى ٣) تظهر فتياتها
 
         val display = remember(gs.levelSession) { mutableStateListOf<FruitType>() }
         val leaving = remember(gs.levelSession) { mutableStateListOf<FruitType>() }
@@ -121,10 +121,10 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp) {
         val girlCount = display.size
         var wg = minOf(76.dp, boxW * 0.5f / maxOf(1, girlCount))
         var hs = wg * 1.1f
-        if (hs > slack - bh * 0.7f - 6.dp) { hs = slack - bh * 0.7f - 6.dp; wg = hs / 1.1f }
+        if (hs > slack - bh * 1.05f - 6.dp) { hs = slack - bh * 1.05f - 6.dp; wg = hs / 1.1f }
         val show = girlCount > 0 && hs >= 30.dp
         val rowLeft = (boxW - side) / 2f + 4.dp
-        val rowTop = slack + 4.dp - (hs + bh * 0.7f)
+        val rowTop = slack + 4.dp - (hs + bh * 1.05f)
         val gap = u
 
         // مركز سلة فتاة (بالـ dp داخل هذا الصندوق)
@@ -132,7 +132,7 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp) {
             val i = display.indexOf(t)
             if (!show || i < 0) return null
             val x = rowLeft + (wg + gap) * i + wg / 2f
-            val y = rowTop + hs + bh * 0.3f
+            val y = rowTop + hs + bh * 0.55f
             return x to y
         }
 
