@@ -833,13 +833,18 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         val updatedInv = state.boosterInventory.toMutableMap()
         updatedInv[BoosterType.SHUFFLE] = currentCount - 1
 
-        if (state.soundEnabled) soundHelper.playBoosterUse(BoosterType.SHUFFLE)
-
         saveInventory(updatedInv)
+        _gameState.update { it.copy(boosterInventory = updatedInv) }
+        runFruitTornado()
+    }
+
+    /** يشغّل إعصار الفواكه الذكي (بدون خصم من المخزون: يُستدعى من الأداة ومن مكافأة الإحياء). */
+    private fun runFruitTornado() {
+        val state = _gameState.value
+        if (state.soundEnabled) soundHelper.playBoosterUse(BoosterType.SHUFFLE)
         val fxId = System.nanoTime()
         _gameState.update {
             it.copy(
-                boosterInventory = updatedInv,
                 isBusyAnimating = true,
                 boosterEffect = BoosterEffect(fxId, BoosterType.SHUFFLE, 0, 0)
             )
@@ -1024,7 +1029,8 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         _gameState.update { it.copy(status = GameStatus.PLAYING, movesRemaining = it.movesRemaining + 5, revived = true, isBusyAnimating = false) }
         com.example.analytics.Track.levelRevive(st.levelConfig.levelNumber)
         registerUserInteraction()
-        viewModelScope.launch { if (!GameEngine.hasPossibleMoves(_gameState.value.board)) triggerNoMovesReshuffle() }
+        // هدية الإحياء: إعصار فواكه ذكي يُنفَّذ تلقائيًا (يقرّب الفواكه المطلوبة ويضمن حركة)
+        runFruitTornado()
     }
 
     private fun loadLevelStars(): Map<Int, Int> {

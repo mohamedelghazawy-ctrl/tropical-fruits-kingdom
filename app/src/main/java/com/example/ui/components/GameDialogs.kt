@@ -346,10 +346,10 @@ fun DefeatDialog(
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth().height(50.dp).testTag("watch_ad_button")
                         ) {
-                            Text(L.t("🐴 إحياء مجاني من الإسطبل: ٥ حركات إضافية"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3A2400))
+                            Text(L.t("🐴 إحياء مجاني من الإسطبل: ٥ حركات + إعصار فواكه 🌪️"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3A2400))
                         }
                     } else {
-                        AdGlowButton(L.t("شاهد إعلاناً: ٥ حركات إضافية وأكمل"), onWatchAd, Modifier.fillMaxWidth().testTag("watch_ad_button"))
+                        AdGlowButton(L.t("شاهد إعلاناً: ٥ حركات + إعصار فواكه 🌪️ وأكمل"), onWatchAd, Modifier.fillMaxWidth().testTag("watch_ad_button"))
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                 }
