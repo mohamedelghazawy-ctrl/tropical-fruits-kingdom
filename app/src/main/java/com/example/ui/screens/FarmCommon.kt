@@ -100,7 +100,8 @@ internal fun PctBox(
 ) {
     val bw = worldW * w
     val bh = bw / ar
-    Box(modifier.offset(x = worldW * cx - bw / 2f, y = worldH * cy - bh / 2f).size(bw, bh)) { content(bw) }
+    // الترتيب مهم: الإزاحة والحجم أولًا ثم modifier (النقر/التحويل) كي تتبع منطقة اللمس موضع الصندوق فعلًا
+    Box(Modifier.offset(x = worldW * cx - bw / 2f, y = worldH * cy - bh / 2f).size(bw, bh).then(modifier)) { content(bw) }
 }
 
 /** نافذة المنارة/المزرعة: خلفية خضراء داكنة وإطار ذهبي. */
