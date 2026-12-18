@@ -104,7 +104,11 @@ data class GameState(
     val seedFx: List<SeedFx> = emptyList(),
     /** رسالة قصيرة (بذور مكتسبة / نسيم الجزيرة) ومعرّفها ليعاد عرضها. */
     val seedToast: String? = null,
-    val seedToastId: Long = 0L
+    val seedToastId: Long = 0L,
+    /** جواهر الفوز الأخيرة + هدية الزعيم، وهل ضوعفت بالإعلان. */
+    val winGems: Int = 0,
+    val winGift: Int = 0,
+    val winDoubled: Boolean = false
 ) {
     val currentStars: Int
         get() {

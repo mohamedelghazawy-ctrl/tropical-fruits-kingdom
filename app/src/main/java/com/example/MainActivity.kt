@@ -290,7 +290,8 @@ fun TropicalCrushApp(viewModel: TropicalGameViewModel) {
                 onReviveWithAd = { viewModel.reviveWithAd() },
                 freeReviveAvailable = viewModel.freeReviveAvailable(),
                 onReviveWithStable = { viewModel.reviveWithStable() },
-                onUnlockHints = { viewModel.unlockHints() }
+                onUnlockHints = { viewModel.unlockHints() },
+                onDoubleReward = { viewModel.doubleWinReward() }
             )
         }
 

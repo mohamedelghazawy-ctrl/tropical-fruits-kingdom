@@ -60,7 +60,11 @@ fun VictoryDialog(
     hasNextLevel: Boolean,
     onNextLevel: () -> Unit,
     onRestart: () -> Unit,
-    onMainMenu: () -> Unit
+    onMainMenu: () -> Unit,
+    gems: Int = 0,
+    gift: Int = 0,
+    doubled: Boolean = false,
+    onDouble: () -> Unit = {}
 ) {
     Dialog(onDismissRequest = {}) {
         Card(
@@ -136,6 +140,29 @@ fun VictoryDialog(
                             color = Color.White
                         )
                     }
+                }
+
+                // مكسب الجواهر
+                val mul = if (doubled) 2 else 1
+                Text(
+                    text = if (gems > 0) L.f("💎 +{0} جوهرة", gems * mul) else L.t("💎 لا جواهر جديدة — حسّن نجومك لتكسب أكثر"),
+                    fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7FE8FF), textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(bottom = if (gift > 0) 2.dp else 10.dp)
+                )
+                if (gift > 0) Text(
+                    text = L.f("🎁 +{0} هدية البوابة", gift * mul),
+                    fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFFFD166), textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(bottom = 10.dp)
+                )
+                if (gems + gift > 0) {
+                    if (doubled) Text(L.t("✅ تمت المضاعفة ×٢"), fontSize = 13.sp, color = Color(0xFF98D8C8), modifier = Modifier.padding(bottom = 10.dp))
+                    else Button(
+                        onClick = onDouble,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFB703)),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth().height(44.dp).padding(bottom = 0.dp).testTag("double_reward_button")
+                    ) { Text(L.t("🎬 ضاعف الجواهر والجوائز ×٢"), color = Color(0xFF10261D), fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                    Spacer(Modifier.height(10.dp))
                 }
 
                 // Dynamic Difficulty Banner

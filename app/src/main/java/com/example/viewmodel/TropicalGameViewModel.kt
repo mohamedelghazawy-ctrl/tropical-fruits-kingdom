@@ -295,6 +295,15 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
         lostCounted = true
         lossStreak[level] = (lossStreak[level] ?: 0) + 1
     }
+    /** مضاعفة جواهر الفوز وهدية الزعيم بعد مشاهدة إعلان (مرة واحدة لكل فوز). */
+    fun doubleWinReward() {
+        val st = _gameState.value
+        if (st.winDoubled || st.status != GameStatus.WON) return
+        val extra = st.winGems + st.winGift
+        if (extra > 0) { island.s.gems += extra; islandChanged() }
+        _gameState.update { it.copy(winDoubled = true) }
+    }
+
     fun unlockHints() {
         _gameState.update { it.copy(hintsUnlocked = true) }
         lastInteractionTimestamp = System.currentTimeMillis() - 8_000L   // يظهر التلميح فور التفعيل تقريبًا
@@ -730,7 +739,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
             farmChanged()
             seedToast(L.t("🌴 نسيم الجزيرة: المحاصيل أسرع ١٠ دقائق"))
         }
-        _gameState.update { it.copy(status = GameStatus.WON, isBusyAnimating = false) }
+        _gameState.update { it.copy(status = GameStatus.WON, isBusyAnimating = false, winGems = gain.coerceAtLeast(0), winGift = gift, winDoubled = false) }
         com.example.analytics.Track.levelWin(lvl, earnedStars, state.score, state.movesRemaining)
         if (state.soundEnabled) soundHelper.playVictory()
     }

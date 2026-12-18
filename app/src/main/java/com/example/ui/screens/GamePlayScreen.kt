@@ -82,9 +82,11 @@ fun GamePlayScreen(
     freeReviveAvailable: Boolean = false,
     onReviveWithStable: () -> Unit = {},
     onUnlockHints: () -> Unit = {},
+    onDoubleReward: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showAd by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var showDoubleAd by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var showHintAd by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     // وضع ملء الشاشة: إخفاء أزرار النظام (تظهر مؤقتًا عند السحب من الحافة، وزر الرجوع يفتح قائمة الإيقاف)
     val view = androidx.compose.ui.platform.LocalView.current
@@ -344,8 +346,19 @@ fun GamePlayScreen(
                     hasNextLevel = hasNext,
                     onNextLevel = onNextLevelClick,
                     onRestart = onRestartClick,
-                    onMainMenu = onMainMenuClick
+                    onMainMenu = onMainMenuClick,
+                    gems = gameState.winGems,
+                    gift = gameState.winGift,
+                    doubled = gameState.winDoubled,
+                    onDouble = { showDoubleAd = true }
                 )
+                if (showDoubleAd) {
+                    com.example.ads.AdGateDialog(
+                        title = L.t("شاهد الإعلان لمضاعفة جواهرك وجوائزك"),
+                        onReward = { showDoubleAd = false; onDoubleReward() },
+                        onCancel = { showDoubleAd = false }
+                    )
+                }
             }
             GameStatus.LOST -> {
                 DefeatDialog(
