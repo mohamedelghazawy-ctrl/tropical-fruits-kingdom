@@ -29,6 +29,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,7 +87,6 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp, onVisible: (Boolean) ->
         val slack = (boxH - side) / 2 + shift          // المسافة بين أعلى الصندوق وأعلى اللوحة
         val density = LocalDensity.current
         val u = boxW / 100f
-        val bh = u * 8.6f
         val goals = gs.levelConfig.targetFruits
         val maxGirls = 3   // كل أهداف المرحلة (حتى ٣) تظهر فتياتها
 
@@ -117,25 +119,30 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp, onVisible: (Boolean) ->
             }
         }
 
-        val girlCount = display.size
-        var wg = minOf(96.dp, boxW * 0.56f / maxOf(1, girlCount))
-        var hs = wg * 1.1f
-        if (hs > slack - bh * 1.05f - 6.dp) { hs = slack - bh * 1.05f - 6.dp; wg = hs / 1.1f }
-        val show = girlCount > 0 && hs >= 30.dp
+        // مقاس ثابت طوال المرحلة: يُحسب من عدد أهداف المرحلة لا من عدد الفتيات الباقيات
+        val slots = goals.size.coerceIn(1, 3)
+        val gap = u * 1.5f
+        var ws = minOf(boxW * 0.56f / slots, 100.dp)
+        var gh = ws * 2f
+        if (gh > slack - 6.dp) { gh = slack - 6.dp; ws = gh / 2f }
+        val show = display.isNotEmpty() && gh >= 90.dp
         // يُبلَّغ الشاشة كي تُظهر شرائح الأهداف فقط عند غياب الفتيات
-        val roomForGirls = goals.isEmpty() || hs >= 30.dp
+        val roomForGirls = goals.isEmpty() || gh >= 90.dp
         LaunchedEffect(roomForGirls) { onVisible(roomForGirls) }
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val rowLeft = (boxW - side) / 2f + 4.dp
-        val rowTop = slack + 4.dp - (hs + bh * 1.05f)
-        val gap = u
+        val rowTop = slack + 4.dp - gh
+        val bh = ws * 0.5f
+        // مكان كل هدف ثابت (ترتيبه بين أهداف المرحلة)
+        fun slotX(t: FruitType): Dp {
+            val i = goals.keys.indexOf(t).coerceIn(0, 2)
+            return if (rtl) boxW - rowLeft - (i + 1) * ws - i * gap else rowLeft + i * (ws + gap)
+        }
 
         // مركز سلة فتاة (بالـ dp داخل هذا الصندوق)
         fun basketCenter(t: FruitType): Pair<Dp, Dp>? {
-            val i = display.indexOf(t)
-            if (!show || i < 0) return null
-            val x = rowLeft + (wg + gap) * i + wg / 2f
-            val y = rowTop + hs + bh * 0.55f
-            return x to y
+            if (!show || t !in display) return null
+            return (slotX(t) + ws / 2f) to (rowTop + gh * 0.62f)
         }
 
         // بذور جديدة تطير من خلايا اللوحة إلى سلة الفتاة (أو إلى أعلى الصندوق لو لا فتاة)
@@ -168,17 +175,13 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp, onVisible: (Boolean) ->
         }
 
         if (show) {
-            Row(
-                Modifier.offset(x = rowLeft, y = rowTop),
-                horizontalArrangement = Arrangement.spacedBy(gap),
-                verticalAlignment = Alignment.Bottom
-            ) {
-                for (t in display.toList()) {
-                    androidx.compose.runtime.key(t) {
-                        val goal = goals[t] ?: 0
-                        val collected = gs.collectedFruits[t] ?: 0
-                        val shown = if (collected >= goal) goal else if (!gs.farmOn) minOf(goal, collected) else minOf(goal, arrived[t] ?: 0)
-                        FarmGirl(t, goal, shown, wg, hs, bh, t in leaving)
+            for (t in display.toList()) {
+                androidx.compose.runtime.key(t) {
+                    val goal = goals[t] ?: 0
+                    val collected = gs.collectedFruits[t] ?: 0
+                    val shown = if (collected >= goal) goal else if (!gs.farmOn) minOf(goal, collected) else minOf(goal, arrived[t] ?: 0)
+                    Box(Modifier.absoluteOffset(x = slotX(t), y = rowTop)) {
+                        FarmGirl(t, goal, shown, ws, gh, bh, t in leaving)
                     }
                 }
             }
@@ -216,43 +219,63 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp, onVisible: (Boolean) ->
     }
 }
 
+private val GIRL_ASPECT = floatArrayOf(226f, 236f, 242f, 320f, 217f, 201f, 203f).map { it / 560f }
+
+/** فتاة بجسمها كاملًا تحمل سلة أمام خصرها بحمّالتي كتف. */
 @Composable
-private fun FarmGirl(type: FruitType, goal: Int, shown: Int, wg: Dp, hs: Dp, bh: Dp, leaving: Boolean) {
+private fun FarmGirl(type: FruitType, goal: Int, shown: Int, ws: Dp, gh: Dp, bh: Dp, leaving: Boolean) {
     val inf = rememberInfiniteTransition(label = "girlSway")
-    val sway = inf.animateFloat(-2f, 2f, infiniteRepeatable(tween(1300, easing = LinearEasing), RepeatMode.Reverse), label = "sway")
+    val sway = inf.animateFloat(-1.5f, 1.5f, infiniteRepeatable(tween(1300, easing = LinearEasing), RepeatMode.Reverse), label = "sway")
     val out = animateFloatAsState(if (leaving) 1f else 0f, tween(1200, easing = LinearEasing), label = "girlOut")
     val bump = remember { Animatable(1f) }
     LaunchedEffect(shown) { if (shown > 0) { bump.animateTo(1.14f, tween(120)); bump.animateTo(1f, tween(180)) } }
     val res = farmDrawable("fm_girl_" + type.ordinal)
-    Column(
-        Modifier.width(wg).graphicsLayer {
+    val aspect = GIRL_ASPECT[type.ordinal.coerceIn(0, 6)]
+    val iw = minOf(ws, gh * aspect)                 // العرض الفعلي للصورة داخل الخانة
+    val bw = ws * 0.9f
+    val basketTop = gh * 0.62f - bh / 2f
+    val trayTop = basketTop + bh * 0.4f
+    Box(
+        Modifier.size(ws, gh).graphicsLayer {
             val p = out.value
-            translationX = -p * p * wg.toPx() * 1.6f
+            translationX = -p * p * ws.toPx() * 1.6f
             translationY = -kotlin.math.abs(sin(p * PI.toFloat() * 4f)) * 10.dp.toPx() * (1f - p)
             alpha = 1f - (p * p)
-        },
-        horizontalAlignment = Alignment.CenterHorizontally
+            rotationZ = sway.value
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+        }
     ) {
-        Box(Modifier.size(wg, hs).clipToBounds()) {
-            Image(
-                painterResource(res), null,
-                contentScale = ContentScale.FillWidth,
-                alignment = Alignment.TopCenter,
-                modifier = Modifier.width(wg).wrapContentHeight(align = Alignment.Top, unbounded = true)
-                    .graphicsLayer { rotationZ = sway.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.35f) }
-            )
+        Image(
+            painterResource(res), null,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.BottomCenter,
+            modifier = Modifier.fillMaxSize()
+        )
+        // حمّالتا الكتف: من الكتفين إلى حافتي السلة
+        Canvas(Modifier.fillMaxSize()) {
+            val cx = size.width / 2f
+            val sy = gh.toPx() * 0.37f
+            val ty = trayTop.toPx() + 2.dp.toPx()
+            val off = iw.toPx() * 0.17f
+            val bo = bw.toPx() * 0.36f
+            for (sgn in intArrayOf(-1, 1)) {
+                val a = Offset(cx + sgn * off, sy); val b = Offset(cx + sgn * bo, ty)
+                drawLine(Color(0xFF3E2410), a, b, strokeWidth = 5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFFB07A3E), a, b, strokeWidth = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            }
         }
         // السلة: فواكه فوق سلة خشبية وعدّاد
         Box(
-            Modifier.width(wg * 1.1f).height(bh).offset(y = (-3).dp).graphicsLayer { scaleX = bump.value; scaleY = bump.value },
+            Modifier.width(bw).height(bh).align(Alignment.TopCenter).offset(y = basketTop)
+                .graphicsLayer { scaleX = bump.value; scaleY = bump.value },
             contentAlignment = Alignment.BottomCenter
         ) {
             Row(Modifier.align(Alignment.TopCenter).offset(y = (-2).dp), horizontalArrangement = Arrangement.spacedBy((-4).dp)) {
-                FruitComposable(fruitType = type, modifier = Modifier.size(bh * 0.72f))
-                FruitComposable(fruitType = type, modifier = Modifier.size(bh * 0.72f))
+                FruitComposable(fruitType = type, modifier = Modifier.size(bh * 0.62f))
+                FruitComposable(fruitType = type, modifier = Modifier.size(bh * 0.62f))
             }
             Box(
-                Modifier.width(wg).height(bh * 0.62f)
+                Modifier.width(bw).height(bh * 0.6f)
                     .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp, bottomStart = 14.dp, bottomEnd = 14.dp))
                     .background(Color(0xFF8A5A2B))
                     .border(1.5.dp, Color(0xFF4E2F10), RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp, bottomStart = 14.dp, bottomEnd = 14.dp)),
