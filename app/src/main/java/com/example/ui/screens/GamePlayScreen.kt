@@ -86,6 +86,7 @@ fun GamePlayScreen(
     modifier: Modifier = Modifier
 ) {
     var showAd by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var girlsShown by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
     var showDoubleAd by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var showHintAd by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     // وضع ملء الشاشة: إخفاء أزرار النظام (تظهر مؤقتًا عند السحب من الحافة، وزر الرجوع يفتح قائمة الإيقاف)
@@ -227,7 +228,8 @@ fun GamePlayScreen(
                 movesRemaining = gameState.movesRemaining,
                 collectedFruits = gameState.collectedFruits,
                 currentStars = gameState.currentStars,
-                onPauseClick = onPauseClick
+                onPauseClick = onPauseClick,
+                showGoals = !girlsShown
             )
 
             // Center: Game Board & Combo Banner with powerful shockwave animation
@@ -266,7 +268,7 @@ fun GamePlayScreen(
                     val shift: Dp = minOf(side / 8f, free / 2f - 2.dp).coerceAtLeast(0.dp)
 
                     QueenPeek(gameState, shift)
-                    FarmGirlsOverlay(gameState, side, shift)
+                    FarmGirlsOverlay(gameState, side, shift, onVisible = { girlsShown = it })
 
                     GameBoard(
                         board = gameState.board,

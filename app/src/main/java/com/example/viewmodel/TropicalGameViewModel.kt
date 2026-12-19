@@ -416,7 +416,7 @@ class TropicalGameViewModel(application: Application) : AndroidViewModel(applica
                 hintsUnlocked = levelNum <= FREE_HINT_LEVELS || (lossStreak[levelNum] ?: 0) >= 2,
                 revived = false,
                 boosterEffect = null,
-                farmOn = farm.unlocked(),
+                farmOn = true,   // البذور تُجمع من أول لعب وتنتظر في المخزن حتى تُفتح المنارة
                 seedFx = emptyList(),
                 seedToast = null,
                 levelSession = System.nanoTime()

@@ -77,15 +77,14 @@ private class SeedFlight(
  * يُرسم داخل نفس الصندوق الذي تُرسم فيه اللوحة (نفس مقاسه). side = ضلع اللوحة، shift = إزاحة اللوحة للأسفل.
  */
 @Composable
-fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp) {
-    if (!gs.farmOn) return
+fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp, onVisible: (Boolean) -> Unit = {}) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val boxW = maxWidth
         val boxH = maxHeight
         val slack = (boxH - side) / 2 + shift          // المسافة بين أعلى الصندوق وأعلى اللوحة
         val density = LocalDensity.current
         val u = boxW / 100f
-        val bh = u * 7.4f
+        val bh = u * 8.6f
         val goals = gs.levelConfig.targetFruits
         val maxGirls = 3   // كل أهداف المرحلة (حتى ٣) تظهر فتياتها
 
@@ -119,10 +118,13 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp) {
         }
 
         val girlCount = display.size
-        var wg = minOf(76.dp, boxW * 0.5f / maxOf(1, girlCount))
+        var wg = minOf(96.dp, boxW * 0.56f / maxOf(1, girlCount))
         var hs = wg * 1.1f
         if (hs > slack - bh * 1.05f - 6.dp) { hs = slack - bh * 1.05f - 6.dp; wg = hs / 1.1f }
         val show = girlCount > 0 && hs >= 30.dp
+        // يُبلَّغ الشاشة كي تُظهر شرائح الأهداف فقط عند غياب الفتيات
+        val roomForGirls = goals.isEmpty() || hs >= 30.dp
+        LaunchedEffect(roomForGirls) { onVisible(roomForGirls) }
         val rowLeft = (boxW - side) / 2f + 4.dp
         val rowTop = slack + 4.dp - (hs + bh * 1.05f)
         val gap = u
@@ -175,7 +177,7 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp) {
                     androidx.compose.runtime.key(t) {
                         val goal = goals[t] ?: 0
                         val collected = gs.collectedFruits[t] ?: 0
-                        val shown = if (collected >= goal) goal else minOf(goal, arrived[t] ?: 0)
+                        val shown = if (collected >= goal) goal else if (!gs.farmOn) minOf(goal, collected) else minOf(goal, arrived[t] ?: 0)
                         FarmGirl(t, goal, shown, wg, hs, bh, t in leaving)
                     }
                 }
@@ -256,7 +258,7 @@ private fun FarmGirl(type: FruitType, goal: Int, shown: Int, wg: Dp, hs: Dp, bh:
                     .border(1.5.dp, Color(0xFF4E2F10), RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp, bottomStart = 14.dp, bottomEnd = 14.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(L.digits("$shown/$goal"), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text(L.digits("$shown/$goal"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             }
         }
     }

@@ -96,7 +96,7 @@ fun QueenPeek(gameState: GameState, shift: Dp = 0.dp) {
         val slack: Dp = (maxHeight - side) / 2 + shift
         if (slack < 36.dp) return@BoxWithConstraints
         val overlap = 12.dp
-        val visible: Dp = minOf(slack + overlap, 150.dp)
+        val visible: Dp = minOf(slack + overlap, 190.dp)
         val fullH: Dp = visible / 0.74f
 
         val bob = rememberInfiniteTransition(label = "queenBob")
