@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -231,7 +232,7 @@ private fun FarmGirl(type: FruitType, goal: Int, shown: Int, ws: Dp, gh: Dp, bh:
     LaunchedEffect(shown) { if (shown > 0) { bump.animateTo(1.14f, tween(120)); bump.animateTo(1f, tween(180)) } }
     val res = farmDrawable("fm_girl_" + type.ordinal)
     val aspect = GIRL_ASPECT[type.ordinal.coerceIn(0, 6)]
-    val iw = minOf(ws, gh * aspect)                 // العرض الفعلي للصورة داخل الخانة
+    val iw = gh * aspect                           // العرض الفعلي للصورة
     val bw = ws * 0.9f
     val basketTop = gh * 0.62f - bh / 2f
     val trayTop = basketTop + bh * 0.4f
@@ -245,23 +246,24 @@ private fun FarmGirl(type: FruitType, goal: Int, shown: Int, ws: Dp, gh: Dp, bh:
             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
         }
     ) {
+        // الارتفاع ثابت لكل الفتيات (قد يزيد عرض صورة ممدودة اليد قليلًا عن الخانة)
         Image(
             painterResource(res), null,
-            contentScale = ContentScale.Fit,
+            contentScale = ContentScale.FillHeight,
             alignment = Alignment.BottomCenter,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.align(Alignment.BottomCenter).wrapContentWidth(unbounded = true).height(gh)
         )
         // حمّالتا الكتف: من الكتفين إلى حافتي السلة
         Canvas(Modifier.fillMaxSize()) {
             val cx = size.width / 2f
-            val sy = gh.toPx() * 0.37f
+            val sy = gh.toPx() * 0.43f
             val ty = trayTop.toPx() + 2.dp.toPx()
-            val off = iw.toPx() * 0.17f
+            val off = iw.toPx() * 0.21f
             val bo = bw.toPx() * 0.36f
             for (sgn in intArrayOf(-1, 1)) {
                 val a = Offset(cx + sgn * off, sy); val b = Offset(cx + sgn * bo, ty)
-                drawLine(Color(0xFF3E2410), a, b, strokeWidth = 5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(Color(0xFFB07A3E), a, b, strokeWidth = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFF3E2410), a, b, strokeWidth = 4.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFFB07A3E), a, b, strokeWidth = 2.4.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
             }
         }
         // السلة: فواكه فوق سلة خشبية وعدّاد
