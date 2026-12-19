@@ -52,7 +52,7 @@ class FarmEngine(
     val seeds = IntArray(7)
     val store = IntArray(7)
 
-    fun unlocked(): Boolean = palGet() >= 3
+    fun unlocked(): Boolean = palGet() >= 2
     fun gems(): Int = gemsGet()
 
     fun plotYield(crop: Int, lv: Int): Int = max(1, floor(FARM_CROPS[crop].yield * (1 + 0.25 * (lv - 1))).toInt())

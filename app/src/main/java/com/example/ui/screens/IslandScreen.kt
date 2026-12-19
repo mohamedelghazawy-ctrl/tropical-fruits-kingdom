@@ -152,7 +152,7 @@ fun IslandScreen(
                 Box(Modifier.requiredSize(WORLD_W.dp, WORLD_H.dp).offset(x = WIN_X.dp, y = WIN_Y.dp)) {
                     val all = (Sites.ALL.map { it.id } + PALACE).sortedBy { IslandData.POS.getValue(it).second }
                     for (id in all) SiteView(engine, id, selected == id, now) {
-                        if (id == Sites.LIGHTHOUSE && engine.s.pal >= 3) onLighthouse() else selected = id
+                        if (id == Sites.LIGHTHOUSE && engine.s.pal >= 2) onLighthouse() else selected = id
                     }
                     com.example.ui.components.IslandSkyFx()
                 }
@@ -255,8 +255,8 @@ private fun SiteView(engine: IslandEngine, id: Int, selected: Boolean, now: Long
     }
     val meta = (if (built) IslandData.BMETA else IslandData.RMETA).getValue(id)
     val w = meta.w * BDS * IFAC; val h = meta.h * BDS * IFAC; val off = meta.off * BDS * IFAC
-    // المنارة المرمَّمة المضيئة بمجرد وصول القصر للمستوى ٣
-    val lit = id == Sites.LIGHTHOUSE && engine.s.pal >= 3
+    // المنارة المرمَّمة المضيئة بمجرد وصول القصر للمستوى ٢
+    val lit = id == Sites.LIGHTHOUSE && engine.s.pal >= 2
     val res = drawableId((if (built || lit) "isl_b" else "isl_r") + id)
     val dim = site.soon && !lit
     Image(

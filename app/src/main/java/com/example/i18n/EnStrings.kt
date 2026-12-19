@@ -368,7 +368,7 @@ internal val EN_STRINGS: Map<String, String> = mapOf(
     "هدية البداية: بذور فراولة وكيوي" to "Starter gift: strawberry and kiwi seeds",
     "ينقصك جواهر" to "Not enough gems",
     "−٣٠ دقيقة" to "−30 min",
-    "المنارة تُفتح عند قصر الملكة مستوى ٣" to "The lighthouse opens at Palace level 3",
+    "المنارة تُفتح عند قصر الملكة مستوى ٢" to "The lighthouse opens at Palace level 2",
     "🌱 +{0} بذور {1}" to "🌱 +{0} {1} seeds",
     "🌴 نسيم الجزيرة: المحاصيل أسرع ١٠ دقائق" to "🌴 Island breeze: crops are 10 minutes faster",
     "🌱 هدية البداية: بذور فراولة وكيوي" to "🌱 Starter gift: strawberry and kiwi seeds",

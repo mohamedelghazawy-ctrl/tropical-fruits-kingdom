@@ -43,7 +43,7 @@ object Sites {
         Site(SCHOOL, L.t("المدرسة"), 200, needsWorker = true, perk = L.t("يقلّل وقت البناء ١٪ لكل مستوى")),
         Site(WORKSHOP, L.t("الورشة"), 100, needsWorker = true, perk = L.t("تصنع مطارق")),
         Site(FOUNTAIN, L.t("ساحة النافورة"), 90, perk = L.t("عجلة أمنيات يومية")),
-        Site(LIGHTHOUSE, L.t("المنارة"), 380, soon = true, perk = L.t("تُفتح عند قصر الملكة مستوى ٣")),
+        Site(LIGHTHOUSE, L.t("المنارة"), 380, soon = true, perk = L.t("تُفتح عند قصر الملكة مستوى ٢")),
         Site(LIBRARY, L.t("المكتبة"), 140, max = 10, need = 3, perk = L.t("بيت السكان: +٣ سكان كل مستويين")),
         Site(STABLE, L.t("الإسطبل"), 140, needsWorker = true, need = 3, perk = L.t("إحياء مجاني يوميًا (من المستوى ١٠)")),
         Site(MILL, L.t("المعصرة"), 180, needsWorker = true, need = 5, perk = L.t("تحضّر أعاصير")),
