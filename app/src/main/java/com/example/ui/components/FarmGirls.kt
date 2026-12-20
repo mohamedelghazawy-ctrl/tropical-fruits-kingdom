@@ -137,7 +137,7 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp, onVisible: (Boolean) ->
         // مكان كل هدف ثابت (ترتيبه بين أهداف المرحلة)
         fun slotX(t: FruitType): Dp {
             val i = goals.keys.indexOf(t).coerceIn(0, 2)
-            return if (rtl) boxW - rowLeft - (i + 1) * ws - i * gap else rowLeft + i * (ws + gap)
+            return if (rtl) boxW - rowLeft - ws * (i + 1) - gap * i else rowLeft + (ws + gap) * i
         }
 
         // مركز سلة فتاة (بالـ dp داخل هذا الصندوق)
