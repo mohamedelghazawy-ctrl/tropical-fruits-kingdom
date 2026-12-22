@@ -123,9 +123,9 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp, onVisible: (Boolean) ->
         // مقاس ثابت طوال المرحلة: يُحسب من عدد أهداف المرحلة لا من عدد الفتيات الباقيات
         val slots = goals.size.coerceIn(1, 3)
         val gap = u * 1.5f
-        var ws = minOf(boxW * 0.56f / slots, 100.dp)
-        var gh = ws * 2f
-        if (gh > slack - 6.dp) { gh = slack - 6.dp; ws = gh / 2f }
+        var ws = minOf(boxW * 0.6f / slots, 78.dp)
+        var gh = ws / 0.58f
+        if (gh > slack - 6.dp) { gh = slack - 6.dp; ws = gh * 0.58f }
         val show = display.isNotEmpty() && gh >= 90.dp
         // يُبلَّغ الشاشة كي تُظهر شرائح الأهداف فقط عند غياب الفتيات
         val roomForGirls = goals.isEmpty() || gh >= 90.dp
@@ -232,7 +232,7 @@ private fun FarmGirl(type: FruitType, goal: Int, shown: Int, ws: Dp, gh: Dp, bh:
     LaunchedEffect(shown) { if (shown > 0) { bump.animateTo(1.14f, tween(120)); bump.animateTo(1f, tween(180)) } }
     val res = farmDrawable("fm_girl_" + type.ordinal)
     val aspect = GIRL_ASPECT[type.ordinal.coerceIn(0, 6)]
-    val iw = gh * aspect                           // العرض الفعلي للصورة
+    val iw = gh * aspect                           // العرض الفعلي للصورة (للحمّالات)
     val bw = ws * 0.9f
     val basketTop = gh * 0.62f - bh / 2f
     val trayTop = basketTop + bh * 0.4f
@@ -246,12 +246,12 @@ private fun FarmGirl(type: FruitType, goal: Int, shown: Int, ws: Dp, gh: Dp, bh:
             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
         }
     ) {
-        // الارتفاع ثابت لكل الفتيات (قد يزيد عرض صورة ممدودة اليد قليلًا عن الخانة)
+        // الخانة أعرض من أعرض صورة (٠٫٥٧ من الارتفاع) فيحدّد الارتفاعُ المقاسَ دائمًا: كل الفتيات بنفس الطول
         Image(
             painterResource(res), null,
-            contentScale = ContentScale.FillHeight,
+            contentScale = ContentScale.Fit,
             alignment = Alignment.BottomCenter,
-            modifier = Modifier.align(Alignment.BottomCenter).wrapContentWidth(unbounded = true).height(gh)
+            modifier = Modifier.fillMaxSize()
         )
         // حمّالتا الكتف: من الكتفين إلى حافتي السلة
         Canvas(Modifier.fillMaxSize()) {
