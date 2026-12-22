@@ -176,13 +176,20 @@ fun FarmGirlsOverlay(gs: GameState, side: Dp, shift: Dp, onVisible: (Boolean) ->
         }
 
         if (show) {
-            for (t in display.toList()) {
-                androidx.compose.runtime.key(t) {
-                    val goal = goals[t] ?: 0
-                    val collected = gs.collectedFruits[t] ?: 0
-                    val shown = if (collected >= goal) goal else if (!gs.farmOn) minOf(goal, collected) else minOf(goal, arrived[t] ?: 0)
-                    Box(Modifier.absoluteOffset(x = slotX(t), y = rowTop)) {
+            // نفس أسلوب الصف القديم المجرّب (يتبع اتجاه اللغة)، مع خانة ثابتة لكل هدف كي لا تتحرك الباقيات
+            Row(
+                Modifier.offset(x = rowLeft, y = rowTop),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalAlignment = Alignment.Top
+            ) {
+                for (t in goals.keys.take(3)) {
+                    if (t in display) {
+                        val goal = goals[t] ?: 0
+                        val collected = gs.collectedFruits[t] ?: 0
+                        val shown = if (collected >= goal) goal else if (!gs.farmOn) minOf(goal, collected) else minOf(goal, arrived[t] ?: 0)
                         FarmGirl(t, goal, shown, ws, gh, bh, t in leaving)
+                    } else {
+                        androidx.compose.foundation.layout.Spacer(Modifier.size(ws, gh))
                     }
                 }
             }
